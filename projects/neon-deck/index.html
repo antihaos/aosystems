@@ -1,0 +1,2086 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Основы управления мультимедийными данными — лабораторный практикум</title>
+<meta name="description" content="Методические указания по выполнению лабораторных работ. Часть 2. Хранение, программная обработка и применение мультимедийных технологий. Автор: Горошкин А. Н.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/unbounded/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/unbounded/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono/index.css">
+<style>
+:root{
+  --hue:265;--glow:1;--gsz:64px;--gop:.16;--grain:.05;--scan:.35;
+  --fs:16px;--dock:0px;--nav:64px;--rail:320px;
+  --a1:hsl(var(--hue) 100% 68%);--a2:hsl(calc(var(--hue) - 80) 100% 62%);--a3:hsl(calc(var(--hue) + 62) 100% 66%);
+  --lime:#b6ff3d;--ok:#3dffa8;--warn:#ffc53d;--bad:#ff5c78;
+  --void:#05060f;--s1:#0d1122;--s2:#141a34;--s3:#1c2450;
+  --line:hsl(var(--hue) 45% 32%);--line2:hsl(var(--hue) 30% 22%);
+  --tx:#ecefff;--mu:#a6b0d8;--dim:#8590bd;
+  --D:'Unbounded','Manrope',system-ui,sans-serif;
+  --B:'Manrope',system-ui,'Segoe UI',sans-serif;
+  --M:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --sh:0 18px 48px -24px rgba(0,0,0,.95);--sb:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{font-size:var(--fs);scroll-behavior:smooth;scrollbar-gutter:stable;scroll-padding-top:calc(var(--nav) + 18px);-webkit-text-size-adjust:100%}
+body{margin:0;min-width:300px;background:var(--void);color:var(--tx);font-family:var(--B);line-height:1.62;-webkit-font-smoothing:antialiased;overflow-x:hidden;scrollbar-color:var(--a1) var(--s1);scrollbar-width:thin}
+body.lock{overflow:hidden}
+::selection{background:hsl(var(--hue) 100% 60% / .35);color:#fff}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--s1)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--a1),var(--a3));border-radius:20px;border:3px solid var(--s1)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--a2),var(--a1))}
+::-webkit-scrollbar-corner{background:var(--s1)}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+button{touch-action:manipulation}
+:focus-visible{outline:2px solid var(--a2);outline-offset:3px;border-radius:6px}
+h1,h2,h3,h4{font-family:var(--D);font-weight:700;line-height:1.17;margin:0;letter-spacing:-.02em}
+p{margin:0 0 .85em}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:radial-gradient(120% 90% at 50% -10%,hsl(var(--hue) 70% 13%) 0,transparent 60%),linear-gradient(180deg,var(--void),#05070f 60%,var(--void))}
+#fx{position:absolute;inset:0;display:block;width:100%;height:100%}
+.au{position:absolute;border-radius:50%;filter:blur(88px);opacity:.5;mix-blend-mode:screen;animation:dr 26s ease-in-out infinite alternate}
+.au1{width:52vw;height:52vw;left:-12vw;top:-14vw;background:radial-gradient(circle,var(--a1),transparent 68%)}
+.au2{width:46vw;height:46vw;right:-10vw;top:16vh;background:radial-gradient(circle,var(--a2),transparent 68%);animation-delay:-9s}
+.au3{width:40vw;height:40vw;left:26vw;bottom:-18vw;background:radial-gradient(circle,var(--a3),transparent 68%);animation-delay:-16s}
+@keyframes dr{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(4vw,-3vh,0) scale(1.14)}100%{transform:translate3d(-3vw,4vh,0) scale(.94)}}
+#grid{position:absolute;inset:0;opacity:var(--gop);background-image:linear-gradient(hsl(var(--hue) 90% 70% / .5) 1px,transparent 1px),linear-gradient(90deg,hsl(var(--hue) 90% 70% / .5) 1px,transparent 1px);background-size:var(--gsz) var(--gsz);-webkit-mask-image:radial-gradient(120% 80% at 50% 40%,#000 20%,transparent 78%);mask-image:radial-gradient(120% 80% at 50% 40%,#000 20%,transparent 78%)}
+#scan{position:absolute;inset:0;opacity:var(--scan);background:repeating-linear-gradient(180deg,rgba(255,255,255,.045) 0 1px,transparent 1px 3px)}
+#grain{position:absolute;inset:-50%;opacity:var(--grain);animation:gm 1.1s steps(3) infinite;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes gm{0%{transform:translate(0,0)}33%{transform:translate(-3%,2%)}66%{transform:translate(2%,-3%)}100%{transform:translate(0,0)}}
+#vig{position:absolute;inset:0;background:radial-gradient(110% 80% at 50% 45%,transparent 45%,rgba(2,3,8,.82) 100%)}
+#top{position:fixed;top:0;left:0;right:0;height:var(--nav);z-index:60;display:flex;align-items:center;gap:10px;padding:0 max(13px,env(safe-area-inset-right)) 0 max(13px,env(safe-area-inset-left));background:rgba(7,9,20,.9);backdrop-filter:blur(16px) saturate(150%);border-bottom:1px solid var(--line2)}
+#top::after{content:'';position:absolute;left:0;bottom:-1px;height:2px;width:var(--read,0%);background:linear-gradient(90deg,var(--a2),var(--a1),var(--a3));box-shadow:0 0 12px var(--a1)}
+.brand{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.bmark{width:38px;height:38px;flex:0 0 auto;display:grid;place-items:center;border-radius:11px;border:1px solid var(--line);background:linear-gradient(140deg,hsl(var(--hue) 90% 25%),hsl(calc(var(--hue) - 80) 90% 17%));box-shadow:0 0 calc(20px*var(--glow)) hsl(var(--hue) 100% 60% / calc(.45*var(--glow)))}
+.bmark svg{width:22px;height:22px}
+.btx{display:flex;flex-direction:column;line-height:1.12}
+.btx b{font-family:var(--D);font-size:.85rem;letter-spacing:.06em}
+.btx i{font-style:normal;font-size:.6rem;color:var(--dim);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+#nav{display:flex;gap:2px;margin-left:6px;flex:1 1 auto;min-width:0}
+#nav a{position:relative;padding:9px 12px;border-radius:10px;font-size:.82rem;font-weight:600;color:var(--mu);white-space:nowrap;transition:.2s}
+#nav a:hover{color:var(--tx);background:hsl(var(--hue) 60% 50% / .14)}
+#nav a.on{color:#fff;background:hsl(var(--hue) 70% 50% / .22);box-shadow:inset 0 0 0 1px var(--line)}
+#nav a.on::after{content:'';position:absolute;left:12px;right:12px;bottom:3px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--a2),var(--a3));box-shadow:0 0 10px var(--a1)}
+.acts{display:flex;align-items:center;gap:7px;flex:0 0 auto;margin-left:auto}
+.ib{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 11px;border-radius:11px;background:var(--s1);border:1px solid var(--line2);cursor:pointer;color:var(--mu);font-size:.76rem;font-weight:600;transition:.2s;white-space:nowrap}
+.ib:hover{color:var(--tx);border-color:var(--a1);box-shadow:0 0 calc(15px*var(--glow)) hsl(var(--hue) 100% 60% / calc(.35*var(--glow)))}
+.ib svg{width:16px;height:16px;flex:0 0 auto}
+.ib.on{color:var(--ok);border-color:hsl(155 90% 45% / .6)}
+.kbd{font-family:var(--M);font-size:.6rem;padding:2px 5px;border-radius:5px;background:var(--s3);border:1px solid var(--line2)}
+.pchip{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px 0 8px;border-radius:11px;background:var(--s1);border:1px solid var(--line2)}
+.pchip b{font-family:var(--M);font-size:.78rem;color:var(--a2)}
+.ring{width:24px;height:24px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:3.4}
+.ring .b{stroke:var(--s3)}
+.ring .f{stroke:url(#gg);stroke-linecap:round;transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)}
+#burger{display:none}
+#shell{position:relative;z-index:10;max-width:1560px;margin:0 auto;padding:calc(var(--nav) + 24px) max(24px,env(safe-area-inset-right)) calc(84px + var(--dock)) max(24px,env(safe-area-inset-left))}
+@media(min-width:1200px){#shell{padding-right:calc(var(--rail) + 44px)}}
+#view{min-height:62vh}
+footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line2);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;color:var(--dim);font-size:.75rem}
+.ey{display:inline-flex;align-items:center;gap:8px;font-family:var(--M);font-size:.67rem;letter-spacing:.2em;text-transform:uppercase;color:var(--a2);margin-bottom:12px}
+.ey::before{content:'';width:26px;height:1px;background:linear-gradient(90deg,var(--a2),transparent);flex:0 0 auto}
+.card{position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(20,26,52,.86),rgba(10,14,30,.92));border:1px solid var(--line2);border-radius:16px;box-shadow:var(--sh)}
+.card::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(140deg,hsl(var(--hue) 100% 70% / .5),transparent 38%,transparent 66%,hsl(calc(var(--hue) - 80) 100% 60% / .32));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 18px;border-radius:12px;border:1px solid var(--line);background:var(--s2);cursor:pointer;font-weight:700;font-size:.84rem;color:var(--tx);text-align:center;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .22s}
+.btn svg{width:17px;height:17px;flex:0 0 auto}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px -12px hsl(var(--hue) 100% 55% / .85)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.pri{background:linear-gradient(120deg,var(--a1),var(--a3));color:#0a0616;border-color:transparent;box-shadow:0 0 calc(28px*var(--glow)) hsl(var(--hue) 100% 60% / calc(.55*var(--glow)))}
+.btn.gh{background:transparent}
+.btn.sm{padding:8px 13px;font-size:.76rem;border-radius:10px}
+.btn.dg{border-color:hsl(345 90% 58% / .55);color:var(--bad)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:.7rem;font-weight:700;background:hsl(var(--hue) 70% 50% / .18);border:1px solid var(--line);color:var(--a1);font-family:var(--M);white-space:nowrap}
+.pill svg{width:12px;height:12px}
+.pill.c{color:var(--a2);background:hsl(calc(var(--hue) - 80) 90% 45% / .16)}
+.pill.m{color:var(--a3);background:hsl(calc(var(--hue) + 62) 90% 50% / .16)}
+.pill.l{color:var(--lime);background:rgba(182,255,61,.1);border-color:rgba(182,255,61,.32)}
+.pill.k{color:var(--ok);background:rgba(61,255,168,.1);border-color:rgba(61,255,168,.32)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,318px),1fr));gap:18px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,256px),1fr));gap:16px}
+[data-rv]{opacity:0;transform:translateY(22px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+[data-rv].in{opacity:1;transform:none}
+.prose{font-size:1rem;color:#d5dcf9;max-width:78ch}
+.prose p{margin-bottom:1em}
+.mono{font-family:var(--M)}
+.st{font-size:clamp(1.32rem,3.1vw,2.25rem);margin-bottom:8px;overflow-wrap:break-word}
+.sl{color:var(--mu);max-width:74ch;margin-bottom:22px;font-size:.94rem}
+.note{display:flex;gap:12px;padding:14px 16px;border-radius:12px;margin:14px 0;font-size:.85rem;color:#ecdcff;background:hsl(calc(var(--hue) + 62) 80% 42% / .12);border:1px solid hsl(calc(var(--hue) + 62) 80% 58% / .34)}
+.note svg{width:18px;height:18px;flex:0 0 auto;color:var(--a3);margin-top:2px}
+.bar{height:6px;border-radius:6px;background:var(--s3);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--a2),var(--a1),var(--a3));box-shadow:0 0 10px var(--a1);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.empty{padding:34px 18px;text-align:center;color:var(--dim);font-size:.86rem;grid-column:1/-1}
+.org{font-size:.78rem;color:var(--mu);max-width:62ch;line-height:1.75}
+.org b{color:var(--tx)}
+.htitle{font-size:clamp(1.3rem,6vw,4.1rem);margin:18px 0 6px;letter-spacing:-.035em;overflow-wrap:break-word}
+.htitle .l1{display:block;color:#fff;text-shadow:0 0 calc(26px*var(--glow)) hsl(var(--hue) 100% 65% / calc(.55*var(--glow)))}
+.htitle .l2{display:block;background:linear-gradient(100deg,var(--a2),var(--a1) 38%,var(--a3) 70%,var(--lime));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 calc(24px*var(--glow)) hsl(var(--hue) 100% 60% / calc(.5*var(--glow))))}
+.hsub{font-family:var(--D);font-size:clamp(.9rem,1.9vw,1.18rem);color:#e4e9ff;margin-top:12px}
+.hpart{color:var(--a2);font-size:.9rem;font-weight:600;max-width:64ch}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.auth{display:inline-flex;align-items:center;gap:14px;padding:14px 18px;border-radius:14px;margin:6px 0 16px;max-width:100%;border:1px solid var(--line);background:linear-gradient(120deg,hsl(var(--hue) 80% 22% / .75),hsl(calc(var(--hue) - 80) 80% 15% / .6));box-shadow:0 0 calc(26px*var(--glow)) hsl(var(--hue) 100% 55% / calc(.28*var(--glow)))}
+.av{width:46px;height:46px;flex:0 0 auto;border-radius:13px;display:grid;place-items:center;font-family:var(--D);font-size:1rem;background:linear-gradient(140deg,var(--a1),var(--a3));color:#0b0718}
+.auth small{display:block;color:var(--mu);font-size:.65rem;letter-spacing:.16em;text-transform:uppercase}
+.auth b{font-family:var(--D);font-size:1rem}
+.aud{color:var(--mu);font-size:.84rem;max-width:66ch;border-left:2px solid var(--a1);padding-left:14px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 28px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,144px),1fr));gap:14px;margin-bottom:28px}
+.stat{position:relative;overflow:hidden;padding:17px;border-radius:14px;background:rgba(13,17,34,.72);border:1px solid var(--line2)}
+.stat b{display:block;font-family:var(--D);font-size:1.95rem;line-height:1;background:linear-gradient(140deg,#fff,var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{font-size:.7rem;color:var(--mu);letter-spacing:.09em;text-transform:uppercase}
+.stat i{position:absolute;right:-14px;bottom:-16px;opacity:.16}
+.stat i svg{width:68px;height:68px}
+.toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,248px),1fr));gap:12px}
+.ti{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:13px;background:rgba(13,17,34,.66);border:1px solid var(--line2);transition:.24s;cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit}
+.ti:hover{border-color:var(--a1);transform:translateY(-3px);background:rgba(22,29,60,.8)}
+.tn{font-family:var(--M);font-size:.8rem;color:var(--a2);min-width:26px;flex:0 0 auto}
+.tt{display:block;font-size:.86rem;font-weight:700;line-height:1.4}
+.ts{display:block;color:var(--dim);font-size:.7rem}
+.tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px;border-radius:14px;background:rgba(13,17,34,.8);border:1px solid var(--line2);margin-bottom:16px}
+.fd{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:11px;background:var(--void);border:1px solid var(--line2);transition:.2s;min-width:0}
+.fd:focus-within{border-color:var(--a1);box-shadow:0 0 calc(15px*var(--glow)) hsl(var(--hue) 100% 60% / calc(.3*var(--glow)))}
+.fd input,.fd select{background:none;border:none;outline:none;font-size:.82rem;min-width:0}
+.fd svg{width:15px;height:15px;color:var(--dim);flex:0 0 auto}
+.fd.gr{flex:1 1 200px}
+.fd input{width:100%}
+.fd select{cursor:pointer;max-width:168px}
+select option{background:#0d1122;color:var(--tx)}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{padding:7px 13px;border-radius:999px;font-size:.74rem;font-weight:700;cursor:pointer;background:var(--void);border:1px solid var(--line2);color:var(--mu);transition:.2s}
+.chip:hover{color:var(--tx);border-color:var(--a1)}
+.chip.on{background:linear-gradient(120deg,var(--a1),var(--a3));color:#0a0616;border-color:transparent}
+.chip .x{margin-left:7px;opacity:.65}
+.bulk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 14px;border-radius:12px;margin-bottom:14px;background:hsl(var(--hue) 70% 32% / .35);border:1px solid var(--a1);font-size:.8rem}
+.labs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,316px),1fr));gap:16px}
+.labs.list{grid-template-columns:1fr}
+.lc{padding:19px;display:flex;flex-direction:column;gap:12px;cursor:pointer;transition:transform .26s cubic-bezier(.2,.8,.2,1),border-color .26s}
+.lc:hover{transform:translateY(-5px);border-color:var(--a1)}
+.lc.sel{border-color:var(--a2);box-shadow:0 0 0 1px var(--a2)}
+.ltop{display:flex;align-items:flex-start;gap:12px}
+.lnum{width:46px;height:46px;flex:0 0 auto;border-radius:13px;display:grid;place-items:center;font-family:var(--D);font-size:1.15rem;color:#fff;border:1px solid var(--line);background:linear-gradient(140deg,hsl(var(--hue) 90% 28%),hsl(calc(var(--hue) + 62) 90% 22%));box-shadow:0 0 calc(18px*var(--glow)) hsl(var(--hue) 100% 55% / calc(.4*var(--glow)))}
+.lc h3{font-size:.97rem;line-height:1.32;font-family:var(--B);font-weight:700;overflow-wrap:break-word}
+.ltopic{font-size:.72rem;color:var(--dim);line-height:1.45}
+.lmeta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:auto}
+.mc{width:26px;height:26px;flex:0 0 auto;padding:0;border-radius:8px;border:1px solid var(--line);background:var(--void);cursor:pointer;display:grid;place-items:center}
+.mc.on{background:linear-gradient(140deg,var(--a2),var(--a1));border-color:transparent}
+.mc svg{width:13px;height:13px;color:#08061a;opacity:0}
+.mc.on svg{opacity:1}
+.plan{display:flex;gap:8px;flex-wrap:wrap}
+.pi{display:flex;align-items:center;gap:6px;padding:7px 9px;border-radius:10px;background:var(--s2);border:1px solid var(--line2);font-size:.75rem;cursor:grab}
+.pi.dg{opacity:.4;border-style:dashed}
+.pi.ov{border-color:var(--a2);box-shadow:0 0 12px hsl(calc(var(--hue) - 80) 100% 55% / .5)}
+.pi b{font-family:var(--M);color:var(--a2)}
+.pi button{background:none;border:none;color:var(--dim);cursor:pointer;padding:2px 3px;font-size:.7rem;line-height:1}
+.pi button:hover{color:var(--a3)}
+.det{display:grid;grid-template-columns:212px minmax(0,1fr);gap:24px;align-items:start}
+.side{position:sticky;top:calc(var(--nav) + 20px);display:flex;flex-direction:column;gap:6px}
+.side a{padding:9px 12px;border-radius:10px;font-size:.78rem;color:var(--mu);border-left:2px solid transparent;transition:.2s}
+.side a:hover{color:var(--tx);background:hsl(var(--hue) 60% 50% / .12)}
+.side a.on{color:var(--a2);border-left-color:var(--a2);background:hsl(calc(var(--hue) - 80) 80% 45% / .12)}
+.sh{font-family:var(--M);font-size:.63rem;letter-spacing:.2em;color:var(--dim);text-transform:uppercase;padding:0 12px 6px}
+.dmain{min-width:0}
+.lhero{padding:22px;margin-bottom:18px}
+.lhero h1{font-size:clamp(1.14rem,2.6vw,1.9rem);margin:10px 0 12px;overflow-wrap:break-word}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.blk{padding:22px;margin-bottom:18px;scroll-margin-top:calc(var(--nav) + 18px)}
+.blk h2{font-size:1.03rem;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.ico{width:30px;height:30px;flex:0 0 auto;border-radius:9px;display:grid;place-items:center;color:var(--a2);background:hsl(var(--hue) 80% 32% / .55);border:1px solid var(--line)}
+.ico svg{width:16px;height:16px}
+.step{display:flex;gap:12px;padding:12px;border-radius:12px;border:1px solid transparent;transition:.2s}
+.step:hover{background:hsl(var(--hue) 60% 40% / .09);border-color:var(--line2)}
+.step.done{opacity:.66}
+.step.done .stx{text-decoration:line-through;text-decoration-color:var(--a1)}
+.sbox{width:28px;height:28px;flex:0 0 auto;margin-top:1px;padding:0;border-radius:8px;border:1.5px solid var(--line);background:var(--void);cursor:pointer;display:grid;place-items:center;transition:.2s}
+.sbox:hover{border-color:var(--a2);box-shadow:0 0 12px hsl(calc(var(--hue) - 80) 100% 55% / .5)}
+.sbox.on{background:linear-gradient(140deg,var(--ok),var(--a2));border-color:transparent}
+.sbox svg{width:14px;height:14px;color:#04120c;opacity:0}
+.sbox.on svg{opacity:1}
+.sn{font-family:var(--M);font-size:.7rem;color:var(--a3);min-width:20px;flex:0 0 auto;padding-top:5px}
+.stx{font-size:.92rem;color:#d3daf8;overflow-wrap:break-word}
+.stage{margin:18px 0 8px;padding:9px 14px;border-radius:10px;font-family:var(--D);font-size:.8rem;background:linear-gradient(90deg,hsl(var(--hue) 80% 32% / .65),transparent);border-left:3px solid var(--a3)}
+.cw{position:relative}
+pre.code{margin:12px 0 4px;padding:14px 16px;padding-right:104px;border-radius:12px;background:#05070f;border:1px solid var(--line2);overflow-x:auto;font-family:var(--M);font-size:.75rem;line-height:1.72;color:#c9edff}
+.cp{position:absolute;top:16px;right:10px;height:28px;padding:0 10px;border-radius:8px;background:var(--s2);border:1px solid var(--line);color:var(--mu);font-size:.66rem;cursor:pointer;display:flex;align-items:center;gap:5px;opacity:.72;transition:.2s}
+.cw:hover .cp,.cp:hover,.cp:focus-visible{opacity:1}
+.cp:hover{color:var(--a2);border-color:var(--a2)}
+.cp svg{width:12px;height:12px}
+.tsc{overflow-x:auto;border-radius:12px;border:1px solid var(--line2);margin:8px 0 12px;-webkit-overflow-scrolling:touch}
+table.pt{width:100%;border-collapse:collapse;font-size:.78rem;min-width:520px}
+table.pt th{background:hsl(var(--hue) 60% 24% / .95);color:var(--a2);font-family:var(--M);font-size:.67rem;text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.pt td{padding:5px 7px;border-bottom:1px solid var(--line2);color:#cdd4f3;vertical-align:middle}
+table.pt tr:last-child td{border-bottom:none}
+table.pt tbody tr:hover{background:hsl(var(--hue) 60% 40% / .08)}
+table.pt input{width:100%;min-width:62px;background:transparent;border:1px solid transparent;border-radius:7px;padding:6px 8px;font-size:.76rem;font-family:var(--M);transition:.18s}
+table.pt input:hover{border-color:var(--line2)}
+table.pt input:focus{outline:none;border-color:var(--a2);background:var(--void);box-shadow:0 0 12px hsl(calc(var(--hue) - 80) 100% 55% / .35)}
+table.pt input::placeholder{color:#4d5684}
+.rd{background:none;border:none;color:var(--dim);cursor:pointer;padding:6px;border-radius:6px}
+.rd:hover{color:var(--bad);background:rgba(255,92,120,.12)}
+.rd svg{width:14px;height:14px;display:block}
+.ql{display:flex;flex-direction:column;gap:8px}
+.qi{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:11px;background:rgba(8,11,24,.6);border:1px solid var(--line2);font-size:.88rem;transition:.2s}
+.qi:hover{border-color:var(--line)}
+.qi.known{border-color:rgba(61,255,168,.35);background:rgba(61,255,168,.07)}
+.qn{font-family:var(--M);font-size:.72rem;color:var(--a3);min-width:22px;flex:0 0 auto}
+.qm{margin-left:auto;flex:0 0 auto}
+.pager{display:flex;gap:12px;justify-content:space-between;margin-top:22px;flex-wrap:wrap}
+.ths{padding:22px;margin-bottom:18px;scroll-margin-top:calc(var(--nav) + 18px)}
+.ths h2{font-size:1.09rem;margin-bottom:14px;overflow-wrap:break-word}
+.ths .num{font-family:var(--M);color:var(--a3);font-size:.86rem;margin-right:8px}
+.tr{padding:24px;margin-bottom:20px;text-align:center}
+.flash{perspective:1400px;margin:16px auto;max-width:720px;height:250px;cursor:pointer}
+.fin{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.3,.9,.3,1);transform-style:preserve-3d}
+.flash.flip .fin{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:16px;padding:20px;overflow:auto;display:flex;flex-direction:column;justify-content:center;gap:12px;border:1px solid var(--line);background:linear-gradient(150deg,hsl(var(--hue) 70% 19% / .96),rgba(8,11,24,.97))}
+.face.bk{transform:rotateY(180deg);border-color:hsl(calc(var(--hue) - 80) 90% 48% / .5);background:linear-gradient(150deg,hsl(calc(var(--hue) - 80) 70% 16% / .96),rgba(8,11,24,.97))}
+.face .qb{font-family:var(--D);font-size:clamp(.86rem,2.1vw,1.02rem);line-height:1.42}
+.face small{font-family:var(--M);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--a2)}
+.face p{font-size:.82rem;color:#ccd4f4;margin:0;text-align:left}
+.trc{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.calc{padding:20px}
+.calc h3{font-size:.96rem;margin-bottom:4px}
+.hint{font-size:.7rem;color:var(--dim);margin-bottom:14px;font-family:var(--M);overflow-wrap:break-word}
+.cr{display:flex;align-items:center;gap:12px;margin-bottom:11px}
+.cr label{font-size:.75rem;color:var(--mu);min-width:112px;flex:0 0 auto}
+.cr input[type=number]{width:96px;height:34px;flex:0 0 auto;border-radius:9px;background:var(--void);border:1px solid var(--line2);padding:0 10px;font-family:var(--M);font-size:.8rem;outline:none}
+.cr input[type=number]:focus{border-color:var(--a2)}
+.cr input[type=range]{flex:1 1 60px;min-width:60px}
+.out{margin-top:14px;padding:14px;border-radius:12px;background:#05070f;border:1px solid var(--line);display:flex;flex-wrap:wrap;gap:16px}
+.oi b{display:block;font-family:var(--M);font-size:clamp(.96rem,2.3vw,1.18rem);color:var(--a2);text-shadow:0 0 calc(15px*var(--glow)) hsl(calc(var(--hue) - 80) 100% 55% / calc(.6*var(--glow)))}
+.oi span{font-size:.64rem;color:var(--dim);letter-spacing:.09em;text-transform:uppercase}
+.oi.m b{color:var(--a3);text-shadow:0 0 calc(15px*var(--glow)) hsl(calc(var(--hue) + 62) 100% 55% / calc(.6*var(--glow)))}
+.oi.l b{color:var(--lime);text-shadow:0 0 calc(15px*var(--glow)) rgba(182,255,61,calc(.5*var(--glow)))}
+.spark{display:flex;align-items:flex-end;gap:3px;height:44px;margin-top:12px}
+.spark i{flex:1;border-radius:3px 3px 0 0;background:linear-gradient(180deg,var(--a2),var(--a1));min-height:3px;transition:height .45s cubic-bezier(.2,.8,.2,1),opacity .3s}
+#deck{position:fixed;z-index:55;right:16px;top:calc(var(--nav) + 16px);bottom:16px;width:var(--rail);display:flex;flex-direction:column;border-radius:18px;background:rgba(8,11,24,.94);backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:0 0 calc(44px*var(--glow)) hsl(var(--hue) 100% 50% / calc(.22*var(--glow))),var(--sh)}
+.dh{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line2);flex:0 0 auto}
+.dh b{font-family:var(--D);font-size:.8rem;letter-spacing:.1em}
+.led{width:8px;height:8px;flex:0 0 auto;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:pu 2.2s infinite}
+@keyframes pu{0%,100%{opacity:1}50%{opacity:.35}}
+.dh .fps{margin-left:auto;font-family:var(--M);font-size:.65rem;color:var(--dim)}
+#dexp{display:none;height:30px;padding:0 10px}
+#dexp svg{transition:transform .3s}
+#dbody{overflow-y:auto;padding:14px 16px 18px;display:flex;flex-direction:column;gap:13px;flex:1 1 auto;min-height:0}
+.ctl{min-width:0}
+.ctl label{display:flex;justify-content:space-between;font-size:.72rem;color:var(--mu);margin-bottom:5px;gap:8px}
+.ctl label b{font-family:var(--M);color:var(--a2);font-weight:400}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:5px;background:var(--s3);outline:none;margin:6px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;cursor:pointer;border:2px solid #05070f;background:linear-gradient(140deg,var(--a2),var(--a1));box-shadow:0 0 calc(12px*var(--glow)) var(--a1);transition:transform .15s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--a1);cursor:pointer;border:2px solid #05070f}
+.drow{display:flex;gap:8px}
+.drow .btn{flex:1;padding:9px 6px;font-size:.7rem}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border-radius:10px;background:var(--s1);border:1px solid var(--line2);font-size:.74rem;cursor:pointer;width:100%;text-align:left}
+.sw{width:38px;height:20px;flex:0 0 auto;border-radius:20px;background:var(--s3);position:relative;transition:.24s}
+.sw::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--dim);transition:.24s}
+.tg.on .sw{background:linear-gradient(90deg,var(--a2),var(--a1));box-shadow:0 0 12px hsl(var(--hue) 100% 55% / .6)}
+.tg.on .sw::after{left:20px;background:#05070f}
+.dsec{font-family:var(--M);font-size:.6rem;letter-spacing:.2em;color:var(--dim);text-transform:uppercase;margin-top:4px;padding-top:10px;border-top:1px solid var(--line2)}
+.pre{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.pre button{padding:9px 4px;border-radius:10px;border:1px solid var(--line2);background:var(--s1);cursor:pointer;font-size:.63rem;font-weight:700;color:var(--tx);transition:.2s}
+.pre button:hover{transform:translateY(-2px);border-color:var(--a1)}
+.pre i{display:block;height:5px;border-radius:4px;margin-bottom:6px}
+.dfoot{padding:11px 16px;border-top:1px solid var(--line2);font-size:.63rem;color:var(--dim);font-family:var(--M);flex:0 0 auto}
+#dstrip{display:none}
+.scrim{position:fixed;inset:0;z-index:70;background:rgba(3,4,10,.8);backdrop-filter:blur(6px);animation:fa .25s}
+@keyframes fa{from{opacity:0}to{opacity:1}}
+#pal{position:fixed;z-index:80;top:11vh;left:50%;transform:translateX(-50%);width:min(680px,92vw);max-height:78vh;display:flex;flex-direction:column;border-radius:18px;background:rgba(10,14,30,.99);border:1px solid var(--a1);box-shadow:0 0 70px hsl(var(--hue) 100% 50% / .35),var(--sh);overflow:hidden;animation:po .28s cubic-bezier(.2,.9,.3,1)}
+@keyframes po{from{opacity:0;transform:translateX(-50%) translateY(-14px) scale(.97)}to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
+.pin{display:flex;align-items:center;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line2);flex:0 0 auto}
+.pin svg{width:18px;height:18px;color:var(--a2);flex:0 0 auto}
+.pin input{flex:1;background:none;border:none;outline:none;font-size:1rem;min-width:0}
+#plist{overflow-y:auto;padding:8px;flex:1 1 auto;min-height:0}
+.pr{display:flex;gap:12px;align-items:center;padding:11px 13px;border-radius:11px;cursor:pointer;width:100%;background:none;border:none;text-align:left;color:inherit}
+.pr.on,.pr:hover{background:hsl(var(--hue) 70% 45% / .2)}
+.ptb{font-family:var(--M);font-size:.6rem;padding:3px 7px;border-radius:6px;background:var(--s3);color:var(--a2);white-space:nowrap;flex:0 0 auto}
+.px{display:block;font-size:.84rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.py{display:block;font-size:.68rem;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfoot{padding:9px 16px;border-top:1px solid var(--line2);font-size:.66rem;color:var(--dim);display:flex;gap:14px;flex-wrap:wrap;flex:0 0 auto}
+#drawer{position:fixed;z-index:80;top:0;right:0;bottom:0;width:min(460px,94vw);background:rgba(9,12,26,.99);border-left:1px solid var(--a1);box-shadow:-30px 0 80px rgba(0,0,0,.7);overflow-y:auto;padding:24px 22px calc(24px + var(--sb));animation:sl .34s cubic-bezier(.2,.9,.3,1)}
+@keyframes sl{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+#drawer h3{font-size:1.1rem;margin:12px 0;overflow-wrap:break-word}
+#toasts{position:fixed;z-index:95;left:50%;bottom:calc(18px + var(--dock));transform:translateX(-50%);display:flex;flex-direction:column;gap:9px;align-items:center;pointer-events:none;width:max-content;max-width:min(92vw,560px)}
+.toast{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;background:rgba(12,16,34,.99);border:1px solid var(--a1);box-shadow:0 0 calc(26px*var(--glow)) hsl(var(--hue) 100% 55% / calc(.4*var(--glow)));font-size:.82rem;pointer-events:auto;animation:to .3s cubic-bezier(.2,.9,.3,1)}
+@keyframes to{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.toast button{background:none;border:1px solid var(--a2);color:var(--a2);border-radius:8px;padding:5px 10px;font-size:.72rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.toast.ok{border-color:var(--ok);box-shadow:0 0 24px rgba(61,255,168,.3)}
+.toast.warn{border-color:var(--warn)}
+@media(max-width:1340px){#nav a{padding:9px 10px;font-size:.78rem}}
+@media(max-width:1199px){
+  #nav{position:absolute;top:100%;left:0;right:0;flex-direction:column;background:rgba(8,11,24,.99);padding:12px;gap:4px;margin:0;border-bottom:1px solid var(--line);display:none;max-height:calc(100vh - var(--nav));overflow-y:auto}
+  #nav.open{display:flex}
+  #nav a{padding:13px 12px;font-size:.88rem}
+  #burger{display:inline-flex}
+  .acts .lb{display:none}
+  .btx i{display:none}
+  #deck{top:auto;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(12px + var(--sb));width:auto;max-height:72vh;border-radius:16px}
+  #dbody{display:none}
+  #deck.open #dbody{display:flex;max-height:46vh}
+  .dfoot{display:none}
+  #dexp{display:inline-flex}
+  #deck.open #dexp svg{transform:rotate(180deg)}
+  #dstrip{display:flex;gap:14px;padding:10px 16px 12px;align-items:center;overflow-x:auto;border-top:1px solid var(--line2);flex:0 0 auto;-webkit-overflow-scrolling:touch}
+  #dstrip .ctl{flex:0 0 104px}
+  #dstrip .ctl label{font-size:.6rem;margin-bottom:2px;white-space:nowrap}
+  #dstrip input[type=range]{margin:4px 0}
+  .det{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;flex-direction:row;overflow-x:auto;padding-bottom:8px;gap:4px}
+  .sh{display:none}
+  .side a{white-space:nowrap;flex:0 0 auto;border-left:none;border-bottom:2px solid transparent}
+  .side a.on{border-left:none;border-bottom-color:var(--a2)}
+}
+@media(max-width:860px){
+  #shell{padding-left:max(15px,env(safe-area-inset-left));padding-right:max(15px,env(safe-area-inset-right))}
+  .blk,.lhero,.ths,.calc,.tr{padding:18px}
+  .pchip{display:none}
+  .g2,.g3,.labs,.toc{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  :root{--nav:60px}
+  .btx{display:none}
+  #top{gap:8px;padding:0 max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
+  .ib{height:36px;padding:0 9px}
+  .acts{gap:6px}
+  .cta .btn{flex:1 1 100%}
+  .stats{grid-template-columns:repeat(2,1fr);gap:10px}
+  .stat{padding:14px}.stat b{font-size:1.6rem}
+  .tb{padding:12px;gap:8px}
+  .fd.gr{flex:1 1 100%}
+  .cr{flex-wrap:wrap;gap:8px}
+  .cr label{min-width:100%}
+  .cr input[type=number]{width:110px}
+  .flash{height:300px}
+  pre.code{padding:44px 14px 14px}
+  .cp{top:10px;right:10px}
+  .qi{flex-wrap:wrap}
+  .qm{margin-left:34px}
+  .pager .btn{flex:1 1 100%}
+  #drawer{width:100%;border-left:none;padding:20px 16px calc(20px + var(--sb))}
+  #pal{top:7vh;width:94vw}
+  .trc .btn{flex:1 1 44%}
+  #dstrip .ctl{flex:0 0 94px}
+}
+@media(max-width:380px){.stats{grid-template-columns:1fr}.lnum{width:40px;height:40px;font-size:1rem}}
+@media(max-height:560px) and (orientation:landscape){#deck{max-height:88vh}#deck.open #dbody{max-height:52vh}#pal{top:6vh;max-height:88vh}.flash{height:200px}}
+@media(hover:none){.cp{opacity:1}.btn:hover,.lc:hover,.ti:hover{transform:none}.sbox,.mc{width:32px;height:32px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}html{scroll-behavior:auto}}
+#print{display:none}
+@media print{
+  body>*:not(#print){display:none!important}
+  body{background:#fff}
+  #print{display:block;font-family:'Times New Roman',Georgia,serif;color:#000;font-size:12pt;line-height:1.5}
+  #print h2{font-size:14pt;margin:16pt 0 8pt;page-break-after:avoid}
+  #print h3{font-size:12.5pt;margin:12pt 0 6pt;page-break-after:avoid}
+  #print h4{font-size:12pt;margin:10pt 0 4pt}
+  #print .tp{text-align:center;page-break-after:always;padding-top:26pt}
+  #print .tp .big{font-size:22pt;font-weight:bold;margin:26pt 0}
+  #print .pl{page-break-before:always}
+  #print table{width:100%;border-collapse:collapse;font-size:9.5pt;margin:8pt 0}
+  #print th,#print td{border:1px solid #444;padding:4pt;text-align:left}
+  #print pre{font-family:'Courier New',monospace;font-size:9pt;border:1px solid #999;padding:6pt;white-space:pre-wrap}
+  #print ol,#print ul{margin:6pt 0 6pt 18pt}
+  #print li{margin-bottom:3pt}
+  @page{margin:20mm 15mm 20mm 30mm}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22e4ff"/><stop offset="55%" stop-color="#7b5cff"/><stop offset="100%" stop-color="#ff2fb9"/></linearGradient>
+</defs></svg>
+
+<div id="bg" aria-hidden="true">
+<canvas id="fx"></canvas>
+<div class="au au1"></div><div class="au au2"></div><div class="au au3"></div>
+<div id="grid"></div><div id="scan"></div><div id="grain"></div><div id="vig"></div>
+</div>
+
+<header id="top">
+<a class="brand" href="#/title" data-a="go" data-v="#/title" aria-label="На титул">
+<span class="bmark"><svg viewBox="0 0 24 24" fill="none" stroke="url(#gg)" stroke-width="2" stroke-linecap="round"><path d="M2 12h3l2-7 3 14 3-11 2 6h7"/></svg></span>
+<span class="btx"><b>ОУМД</b><i>лабораторный практикум</i></span>
+</a>
+<nav id="nav" aria-label="Разделы документа">
+<a href="#/title" data-a="go" data-v="#/title" data-nav="title">Титул</a>
+<a href="#/theory" data-a="go" data-v="#/theory" data-nav="theory">Теория</a>
+<a href="#/req" data-a="go" data-v="#/req" data-nav="req">Требования</a>
+<a href="#/labs" data-a="go" data-v="#/labs" data-nav="labs">Практикум</a>
+<a href="#/questions" data-a="go" data-v="#/questions" data-nav="questions">Вопросы</a>
+<a href="#/tools" data-a="go" data-v="#/tools" data-nav="tools">Стенд</a>
+<a href="#/sources" data-a="go" data-v="#/sources" data-nav="sources">Источники</a>
+</nav>
+<div class="acts">
+<button type="button" class="ib" data-a="pal" title="Поиск по документу (Ctrl+K)" aria-label="Поиск по документу"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="kbd lb">Ctrl K</span></button>
+<div class="pchip" title="Прогресс практикума">
+<svg class="ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="b" cx="12" cy="12" r="9"/><circle class="f" id="ring" cx="12" cy="12" r="9" stroke-dasharray="56.5" stroke-dashoffset="56.5"/></svg>
+<b id="pct">0%</b>
+</div>
+<button type="button" class="ib on" id="sndBtn" data-a="sound" title="Звук интерфейса"></button>
+<button type="button" class="ib" data-a="print" title="Сформировать PDF" aria-label="Сформировать PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4v-6h16v6h-2"/><rect x="8" y="14" width="8" height="7"/></svg><span class="lb">PDF</span></button>
+<button type="button" class="ib" id="burger" data-a="menu" aria-label="Меню" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div>
+</header>
+
+<div id="shell">
+<main id="view"></main>
+<footer>
+<span>© 2026 · Горошкин А. Н. · СибГУ им. М. Ф. Решетнева · Кафедра информатики и вычислительной техники</span>
+<span class="mono">Основы управления мультимедийными данными · Часть 2 · 36 ч</span>
+</footer>
+</div>
+
+<aside id="deck" aria-label="Панель визуальных настроек">
+<div class="dh"><span class="led"></span><b>NEON DECK</b><span class="fps" id="fps">— fps</span>
+<button type="button" class="ib" id="dexp" data-a="dexp" aria-label="Развернуть панель" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 15 6-6 6 6"/></svg></button></div>
+<div id="dstrip"></div>
+<div id="dbody"></div>
+<div class="dfoot">Состояние сохраняется локально · Ctrl+K — поиск</div>
+</aside>
+
+<div id="layers"></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="print"></div>
+
+<script>
+(function(){
+"use strict";
+
+var META={
+ org:"Министерство науки и высшего образования Российской Федерации",
+ uni:"Сибирский государственный университет науки и технологий имени академика М. Ф. Решетнева",
+ dep:"Кафедра информатики и вычислительной техники",
+ author:"Горошкин А. Н.",
+ sub:"Методические указания по выполнению лабораторных работ",
+ part:"Часть 2. Хранение, программная обработка и применение мультимедийных технологий",
+ aud:"для обучающихся магистратуры по направлению подготовки 09.04.04 «Программная инженерия», направленность «Разработка алгоритмического и программного обеспечения систем искусственного интеллекта», очной формы обучения",
+ city:"Красноярск, 2026",
+ bib:"Горошкин, А. Н. Основы управления мультимедийными данными: методические указания по выполнению лабораторных работ. Часть 2. Хранение, программная обработка и применение мультимедийных технологий / А. Н. Горошкин; Сиб. гос. ун-т науки и технологий им. акад. М. Ф. Решетнева. – Красноярск, 2026.",
+ ann:[
+ "Цель методических указаний – обеспечить теоретическую и организационно-методическую основу лабораторных занятий по дисциплине «Основы управления мультимедийными данными» и сформировать у обучающихся практические навыки проектирования и программной реализации систем хранения, каталогизации, конвертации и обработки мультимедийных данных, а также навыки применения мультимедийных технологий в прикладных предметных областях.",
+ "Содержание лабораторных работ соответствует рабочей программе дисциплины и охватывает развертывание объектного хранилища, совместимого с S3, проектирование структуры данных в PostgreSQL, разработку приложения управления мультимедиа, создание утилиты конвертации, реализацию библиотеки конвейерной обработки, сравнительный анализ открытого программного обеспечения, нелинейный видеомонтаж и разработку прикладных мультимедийных приложений. Общая трудоемкость лабораторного практикума – 36 часов.",
+ "Методические указания предназначены для обучающихся магистратуры по направлению подготовки 09.04.04 «Программная инженерия». Лабораторные работы выполняются в компьютерном классе; результаты оформляются в виде отчетов и защищаются с ответами на контрольные вопросы."]
+};
+
+var THEORY=[
+{id:"1.1",t:"Архитектура систем хранения и управления мультимедийными данными",p:[
+"Практическая система работы с мультимедиа, как правило, разделяется на три слоя: слой хранения двоичных объектов, слой каталога (метаданных) и слой приложений, обеспечивающих загрузку, обработку, поиск и доставку. Такое разделение отражает принципиальное различие между потоком данных (собственно звуковые и видеопотоки, отличающиеся большим объемом и последовательным характером доступа) и потоком управления (описания, атрибуты, права доступа, требующие произвольного доступа и сложных запросов).",
+"Хранение всех материалов непосредственно в файловой системе упрощает реализацию, но затрудняет поиск по атрибутам, контроль целостности и разграничение доступа. Хранение всех двоичных данных в реляционной СУБД обеспечивает транзакционность, однако приводит к росту объема базы, увеличению времени резервного копирования, повышенной нагрузке на подсистему ввода-вывода и вытеснению полезных данных из буферного кеша. Поэтому в большинстве прикладных решений применяется гибридная схема: двоичные объекты размещаются в объектном хранилище, а в базе данных хранятся метаданные и ссылка вида «корзина + ключ объекта».",
+"Связывание каталога и хранилища требует особого внимания к согласованности. Распределенной транзакции, охватывающей объектное хранилище и СУБД, в типовых реализациях нет, поэтому применяются компенсирующие операции: при неудачной записи в базу загруженный объект удаляется, при удалении записи объект помечается к отложенной очистке. Полезными свойствами операций являются идемпотентность и наличие контрольной суммы, позволяющей подтвердить, что ссылка указывает именно на тот объект, который был загружен."],
+note:"Три слоя: объектное хранилище (данные) → каталог метаданных (управление) → приложения (доставка)."},
+{id:"1.2",t:"Объектное хранилище и программный интерфейс S3",p:[
+"Объектное хранилище оперирует не файлами в иерархии каталогов и не блоками устройства, а объектами, помещаемыми в корзины (buckets). Каждый объект идентифицируется ключом (key) и содержит тело данных, метаданные и идентификатор версии. Пространство имен внутри корзины плоское: символы разделителя в ключе лишь имитируют каталоги.",
+"Интерфейс Amazon S3 стал фактическим стандартом доступа к объектному хранилищу. Он основан на протоколе HTTP и включает операции PUT, GET, HEAD, DELETE, перечисление объектов (ListObjectsV2), многозагрузку (multipart upload) для крупных объектов, управление версиями и политиками доступа. Аутентификация выполняется подписью запроса (AWS Signature V4), а для временного доступа стороннего клиента применяется предподписанный URL (presigned URL), содержащий подпись и срок действия. Такой URL позволяет передавать медиафайл браузеру или плееру напрямую, минуя сервер приложения.",
+"Следует учитывать, что ETag объекта, загруженного одним запросом, обычно совпадает с шестнадцатеричным MD5 его содержимого, а для многозагрузки имеет иной формат и не является контрольной суммой всего файла. Совместимость с S3 у различных реализаций неполная: поддерживаемые операции, режимы версионирования, уведомления о событиях и политики могут отличаться, поэтому в лабораторной работе фиксируется перечень фактически проверенных операций.",
+"Свободные реализации, пригодные для учебного развертывания, – MinIO, Ceph Object Gateway, SeaweedFS, Garage, Zenko CloudServer. Они различаются лицензиями, требованиями к ресурсам, способом обеспечения отказоустойчивости (репликация либо избыточное кодирование) и составом дополнительных функций."],note:""},
+{id:"1.3",t:"Хранение мультимедиа в реляционной СУБД и моделирование метаданных",p:[
+"Метаданные мультимедийного объекта принято разделять на технические (контейнер, кодек, длительность, частота дискретизации, разрядность, число каналов, разрешение, частота кадров, битрейт), описательные (наименование, автор, описание, ключевые слова, тематика) и административные (владелец, дата загрузки, лицензия, права доступа, статус). Технические метаданные извлекаются автоматически, описательные вводятся пользователем, административные формируются системой.",
+"При проектировании схемы выделяют сущность медиакаталога и специализированные сущности аудио- и видеопотоков, связанные отношением «один к одному» или «один ко многим», поскольку один файл-контейнер может содержать несколько дорожек. Справочники кодеков, форматов и типов носителя нормализуются, повторяющиеся текстовые значения заменяются ссылками. «Сырой» результат анализа файла удобно хранить в поле типа JSONB, а часто используемые атрибуты выносить в отдельные столбцы, в том числе генерируемые.",
+"Варианты размещения двоичных данных в PostgreSQL: тип bytea (значения до 1 ГБ, хранение с механизмом TOAST и возможным сжатием), большие объекты (Large Objects, доступ через специальный API в пределах транзакции) и внешняя ссылка на объектное хранилище. Выбор влияет на объем базы, длительность резервного копирования, интенсивность журнала предзаписи и работу автоочистки. В учебных задачах рекомендуется гибридная схема с обязательным обоснованием выбора в отчете."],note:""},
+{id:"1.4",t:"Индексирование и релевантный поиск по атрибутам метаданных",p:[
+"Релевантный поиск по каталогу мультимедиа сочетает два механизма: фильтрацию по структурированным атрибутам и ранжирование по текстовому запросу. Для равенства и диапазонных условий применяется индекс B-tree, для полнотекстового поиска, JSONB и массивов – GIN, для нечеткого сравнения строк – GiST или GIN совместно с расширением pg_trgm. Эффективность составного индекса зависит от порядка столбцов и селективности условий.",
+"Полнотекстовый поиск в PostgreSQL строится на приведении текста к типу tsvector (лексемы с позициями) и запроса к типу tsquery. Функции plainto_tsquery и websearch_to_tsquery формируют запрос из пользовательской строки, оператор @@ проверяет соответствие, функции ts_rank и ts_rank_cd вычисляют вес совпадения. Индексирование выполняется по выражению или по генерируемому столбцу с фиксированной конфигурацией языка.",
+"Ранжирование результатов целесообразно делать комбинированным: текстовый вес дополняется учетом значимых атрибутов (тип носителя, длительность, дата добавления, популярность). Итоговый порядок должен быть детерминированным, для чего в ORDER BY добавляется уникальный ключ. Постраничная выдача на больших выборках эффективнее реализуется методом ключевого множества (keyset pagination), а не смещением.",
+"Диагностика выполняется командой EXPLAIN (ANALYZE, BUFFERS): сравниваются последовательное сканирование, сканирование по индексу и битовое сканирование, оцениваются фактическое число строк и расхождение с прогнозом планировщика."],
+note:"B-tree — равенство и диапазоны; GIN — tsvector, jsonb, массивы; GiST + pg_trgm — нечёткое сравнение строк."},
+{id:"1.5",t:"Программный доступ к базе данных и структура приложения управления мультимедиа",p:[
+"Приложение управления мультимедиа строится послойно: слой доступа к данным (репозитории, SQL-запросы), сервисный слой (сценарии загрузки, редактирования, удаления, поиска, транзакционные границы) и слой представления (консольный, графический или веб-интерфейс). Разделение слоев облегчает тестирование и замену интерфейса без изменения логики.",
+"Доступ к PostgreSQL из Python обеспечивается драйвером psycopg либо ORM SQLAlchemy. Все значения, поступающие от пользователя, передаются только через параметры запроса; конкатенация строк SQL недопустима, так как приводит к уязвимости внедрения SQL-кода. Соединения переиспользуются через пул, длительные транзакции с открытым курсором не допускаются, схема изменяется версионируемыми миграциями. Параметры подключения и ключи доступа выносятся в переменные окружения и не помещаются в репозиторий.",
+"Сценарий загрузки включает извлечение метаданных, вычисление контрольной суммы, помещение объекта в хранилище и запись каталога; сценарий удаления – удаление или пометку записи и последующую очистку объекта. Скачивание и воспроизведение рекомендуется организовывать через предподписанные ссылки, чтобы приложение не проксировало через себя крупные потоки. Обязательными элементами являются обработка ошибок, журналирование и проверка корректности на некорректных входных данных."],note:""},
+{id:"1.6",t:"Конвертация звука и видео: кодеки, контейнеры, параметры кодирования",p:[
+"Необходимо различать ремуксинг – переупаковку неизменных потоков в другой контейнер – и транскодирование, включающее декодирование, при необходимости фильтрацию и повторное кодирование. Ремуксинг выполняется быстро и без потерь качества, транскодирование всегда связано с вычислительными затратами, а при использовании кодеков с потерями – с накоплением искажений.",
+"Управление битрейтом осуществляется несколькими способами: постоянное качество (CRF/CQ), постоянный битрейт (CBR), переменный битрейт (VBR) и ограниченный VBR с указанием максимального битрейта и размера буфера. Параметр пред настройки (preset) задает компромисс между временем кодирования и эффективностью сжатия при неизменном целевом качестве. Совместимость воспроизведения определяется профилем и уровнем кодека, схемой цветовой субдискретизации, структурой группы кадров и параметрами контейнера, включая размещение служебных данных в начале файла для прогрессивного воспроизведения.",
+"Выбор «оптимальных» параметров корректно формулировать как задачу условной оптимизации: минимизировать объем или битрейт при ограничении на объективное качество (например, SSIM не ниже заданного порога или VMAF не ниже заданного значения) и на время кодирования. Для звука аналогичную роль играют целевой битрейт, частота дискретизации, число каналов и результаты прослушивания. Инструментальной основой утилиты служат FFmpeg (libavcodec, libavformat, libavfilter) и ffprobe либо GStreamer."],
+note:"Задача выбора параметров: минимум размера при качестве не ниже порога и ограничении на время кодирования."},
+{id:"1.7",t:"Конвейерная обработка мультимедийных данных и интерфейсы фильтров",p:[
+"Конвейерная модель представляет обработку как последовательность «источник – цепочка фильтров – приемник». Каждый фильтр реализует единый контракт: принимает элемент данных, изменяет его и возвращает результат, не зная о соседних звеньях. Это позволяет собирать произвольные цепочки, повторно использовать компоненты и описывать конфигурацию обработки данными, а не кодом.",
+"Ключевым условием работоспособности конвейера является единая модель данных. Для звука элемент содержит частоту дискретизации, число каналов, формат отсчетов и блок отсчетов; для видео – ширину, высоту, формат пикселей и метку времени. При несовпадении форматов требуется согласование: явное преобразование либо отказ от сборки цепочки с понятной диагностикой. Фильтры с внутренним состоянием (рекурсивные фильтры, задержки, межкадровые операции) обязаны корректно обрабатывать границы блоков и поддерживать сброс состояния.",
+"Потоковая обработка блоками ограничивает потребление памяти и обеспечивает малую задержку, что важно для интерактивных сценариев. Производительность оценивается пропускной способностью (кадров в секунду, отсчетов в секунду) и коэффициентом реального времени – отношением времени обработки к длительности материала. Корректность проверяется на синтетических сигналах, сравнением с эталонной реализацией и тестом «тождественного» фильтра, не изменяющего данные."],note:""},
+{id:"1.8",t:"Нелинейный видеомонтаж, композитинг и хромакей",p:[
+"Нелинейный монтаж оперирует проектом, содержащим таймлайн, дорожки и ссылки на исходные материалы. Правки недеструктивны: изменяется порядок и параметры воспроизведения фрагментов, а не сами исходные файлы. Для отзывчивости при работе с тяжелыми кодеками применяются прокси-версии, а окончательный результат формируется рендерингом.",
+"Совмещение изображений выполняется композитингом по альфа-каналу. Различают прямой и предумноженный альфа-канал; несогласованность приводит к темным или светлым контурам. Хромакей выделяет объект по цвету фона: качество результата определяется равномерностью освещения, отсутствием близких к фону оттенков в объекте, степенью сжатия исходника и настройками порога, подавления цветного отсвета (spill) и растушевки края. Субдискретизация цветности 4:2:0 ухудшает границы объекта, поэтому для съемки под ключ предпочтительны 4:2:2 или 4:4:4 и высокий битрейт.",
+"Если фон неоднороден, применяется сегментация: интерактивные алгоритмы выделения переднего плана, методы на основе сверточных сетей, покадровая обводка маской. Звуковая часть монтажа включает синхронизацию с изображением, плавные стыки, нормализацию громкости по интегральному показателю LUFS и контроль истинного пикового уровня, а также приглушение музыки на время речи."],
+note:"Хромакей: равномерный фон, 4:2:2/4:4:4, подавление spill. Неоднородный фон — сегментация."},
+{id:"1.9",t:"Мультимедийные технологии в науке, образовании и интерактивных приложениях",p:[
+"В научных и образовательных приложениях мультимедиа выполняет объяснительную функцию, поэтому к нему предъявляются требования корректности и воспроизводимости: подписанные оси и единицы измерения, указание погрешностей, фиксация версий библиотек и параметров вычислений, ссылки на источники данных. Дидактическая целесообразность предполагает управляемую интерактивность: обучающийся изменяет параметр и немедленно наблюдает следствие, а не просто просматривает анимацию. Обязательны элементы доступности: субтитры, текстовые альтернативы, достаточный контраст, управление с клавиатуры.",
+"В играх и развлекательных приложениях мультимедиа подчинено интерактивности реального времени. Ограничения связаны с бюджетом памяти, временем загрузки ресурсов и задержкой воспроизведения звука. Применяются атласы спрайтов, оптимизированные форматы текстур, короткие несжатые или слабо сжатые эффекты и музыка в формате с потерями, потоковая подгрузка, привязка движения к прошедшему времени, а не к номеру кадра. В браузере воспроизведение звука, как правило, требует предварительного действия пользователя.",
+"Отдельного внимания заслуживают права на используемые материалы: изображения, музыка и модели распространяются на различных условиях, и корректное указание авторства и лицензии является частью технического задания."],note:""},
+{id:"1.10",t:"Свободное программное обеспечение: лицензии и критерии сравнения",p:[
+"Свободное программное обеспечение гарантирует право использования, изучения, изменения и распространения; открытое программное обеспечение формализует эти права в лицензии; бесплатное распространение само по себе таких прав не дает. Лицензии семейства GPL обладают «вирусным» действием (copyleft), LGPL допускает связывание с проприетарным кодом при определенных условиях, AGPL распространяет требования и на сетевое использование, лицензии Apache, MIT и BSD являются разрешительными. Отдельно рассматриваются патентные аспекты отдельных кодеков, не совпадающие с лицензиями их реализаций.",
+"Сравнение программных средств должно опираться на воспроизводимую методику: фиксированные версии и дата проверки, единый тестовый материал, одинаковые аппаратные условия, ссылки на официальную документацию и репозитории. Набор критериев включает назначение, лицензию, поддерживаемые форматы и кодеки, наличие программного интерфейса и языковых привязок, платформенную поддержку, возможности автоматизации и потоковой обработки, аппаратное ускорение, требования к ресурсам, качество документации и активность разработки. Выводы формулируются применительно к сценарию использования, а не как абстрактное определение «лучшего» продукта."],note:""}
+];
+
+var REQ={
+intro:"Лабораторные работы продолжают теоретический практикум дисциплины и ориентированы на программную реализацию: развертывание сервисов, проектирование базы данных, разработку приложений, утилит и библиотек, а также на прикладное использование мультимедийных технологий. Цель практикума – сформировать умения выбирать и экспериментально оценивать методы получения, хранения, переработки и передачи мультимедийной информации средствами свободного программного обеспечения.",
+note:"Номера разделов рабочей программы для тем 4–7 уточняются по действующей редакции РПД; в отчете указывается наименование темы занятия.",
+paras:[
+"Перед началом работы обучающийся изучает теоретические сведения и порядок выполнения, подготавливает исходные файлы, рабочую папку и репозиторий. В ходе эксперимента фиксируются версии программного обеспечения, параметры исходных данных, настройки кодирования, размеры файлов, время выполнения операций, результаты измерений и наблюдения. Изменять следует один или ограниченное число параметров за эксперимент; остальные условия сохраняются, иначе сравнение будет некорректным.",
+"Работы выполняются на персональных компьютерах компьютерного класса под управлением Linux либо Windows с возможностью запуска контейнеров. Рекомендуемая конфигурация: не менее 8 ГБ оперативной памяти, не менее 20 ГБ свободного дискового пространства, Python 3.11 и новее, PostgreSQL 15 и новее, FFmpeg 6 и новее. Все исходные материалы должны быть свободны от ограничений на использование в учебных целях; размещение секретов, персональных данных и чужих материалов в открытом доступе не допускается.",
+"Работы могут выполняться подгруппами, однако каждый обучающийся должен понимать выполненные действия, уметь объяснить полученные результаты и продемонстрировать работоспособность своей части решения. Отчет представляется преподавателю и защищается с ответами на контрольные вопросы."],
+rlead:"Отчет по каждой лабораторной работе оформляется как самостоятельный раздел общего документа либо как отдельный документ. В отчете должны присутствовать:",
+rlist:["номер, тема и цель лабораторной работы","краткие теоретические сведения, необходимые для интерпретации эксперимента","описание исходных мультимедийных данных, программного обеспечения и его версий","схема решения (архитектура приложения, схема базы данных, структура конвейера, монтажный план)","последовательность выполнения работы с указанием параметров конфигурации, кодирования и обработки","ключевые фрагменты программного кода, сценарии SQL и командные строки","таблицы результатов и выполненные расчеты","снимки экрана или иные подтверждающие материалы, необходимые для воспроизводимости","анализ полученных результатов: причины различий в объеме, качестве, времени выполнения и требованиях к ресурсам","выводы, непосредственно связанные с целью работы, и обоснованные рекомендации по выбору решения"],
+rtail:"При оформлении результатов важно не ограничиваться перечнем действий. Отчет должен показывать понимание причинно-следственных связей: почему выбранная схема хранения обеспечивает или не обеспечивает согласованность; почему индекс ускоряет конкретный запрос; почему один кодек дает меньший объем при том же качестве; какие ограничения проявились при потоковой обработке.",
+plead:"Для работ 1–5 и 8–9 результатом является работоспособный программный артефакт, размещенный в репозитории со следующей рекомендуемой структурой:",
+repo:"project/\n  README.md          - назначение, требования, порядок запуска и проверки\n  src/               - исходный код\n  tests/             - модульные и интеграционные проверки\n  scripts/           - сценарии развертывания, DDL, миграции\n  data/              - тестовые материалы (или ссылки на них)\n  docs/              - схемы, диаграммы, снимки экрана\n  requirements.txt   - зафиксированные зависимости\n  .env.example       - образец переменных окружения без секретов\n  LICENSE            - лицензия собственной разработки",
+ptail:"Обязательными являются: воспроизводимый запуск по инструкции из README, отсутствие секретов в истории репозитория, обработка некорректных входных данных, наличие не менее трех автоматизированных проверок ключевого функционала, а также демонстрация полного сценария работы на защите."
+};
+
+var LABS=[
+{n:1,h:4,sec:"Раздел 1",topic:"Принципы и методы управления мультимедийными данными",
+title:"Реализация облачного хранилища, совместимого с S3",tags:["MinIO","S3","Docker","boto3"],
+goal:"Развернуть на основе свободного программного обеспечения объектное хранилище, совместимое с интерфейсом S3, освоить основные операции управления объектами и правами доступа, экспериментально оценить характеристики хранения и передачи мультимедийных данных.",
+th:[
+"Объектное хранилище оперирует парами «корзина – ключ» и предоставляет доступ по HTTP. В отличие от файловой системы оно не поддерживает произвольное изменение части объекта: объект заменяется целиком, а изменение состояния контролируется версионированием. Крупные файлы загружаются по частям (multipart upload), что повышает устойчивость к сбоям и позволяет распараллелить передачу.",
+"Права доступа задаются политиками корзины и пользователя, а временный доступ внешнему потребителю предоставляется предподписанной ссылкой. Приложение при этом не передает через себя сам медиапоток, что снижает нагрузку и задержку. Совместимость с S3 означает поддержку базового набора операций и способа подписи запросов, но не тождественность всех возможностей, поэтому проверяется фактический перечень работающих операций."],
+soft:"MinIO либо иная свободная S3-совместимая реализация (Ceph Object Gateway, SeaweedFS, Garage, Zenko CloudServer); Docker или Docker Compose; клиент mc; AWS CLI или библиотека boto3 для Python; VLC либо браузер для проверки воспроизведения по ссылке. Развертывание выполняется локально, без использования внешних платных сервисов.",
+steps:[
+{t:"Развернуть сервис хранилища, зафиксировав версию образа, точки доступа API и консоли, режим адресации (path-style) и способ хранения данных. Пример запуска:",
+ code:"docker run -d --name s3lab -p 9000:9000 -p 9001:9001 \\\n  -e MINIO_ROOT_USER=labuser -e MINIO_ROOT_PASSWORD=<пароль> \\\n  -v s3lab-data:/data minio/minio server /data --console-address \":9001\""},
+{t:"Создать пользователя сервисного доступа и корзину для медиаматериалов, настроить политику: закрыть анонимный доступ, проверить чтение через авторизованный запрос. Зафиксировать параметры политики в отчете (без раскрытия секретных ключей)."},
+{t:"Загрузить не менее шести объектов трех типов: аудио, видео, изображение; предусмотреть объект размером более 100 МБ для проверки многозагрузки. Организовать ключи с префиксами, например audio/2026/…, video/…."},
+{t:"Выполнить и запротоколировать операции: перечисление, получение метаданных (HEAD), скачивание, копирование, удаление, включение версионирования и загрузку новой версии объекта."},
+{t:"Сформировать предподписанные ссылки на скачивание со сроком действия 5, 30 и 300 с. Проверить открытие ссылки в браузере и воспроизведение видео в VLC, а также поведение после истечения срока."},
+{t:"Измерить время загрузки и скачивания объектов различного размера, рассчитать фактическую скорость передачи и сопоставить ее с пропускной способностью локального канала. Проверить влияние размера части многозагрузки на скорость."},
+{t:"Проверить целостность: сравнить контрольную сумму исходного файла и скачанной копии, объяснить формат ETag для объектов, загруженных по частям."},
+{t:"Настроить правило жизненного цикла (например, удаление незавершенных загрузок или переход старых версий) и описать сценарий, в котором оно необходимо."}],
+tables:[{cap:"Протокол операций с хранилищем",cols:["Операция","Объект, размер","Параметры","Время, с","Скорость, МБ/с","Результат"],
+rows:[["PUT","video.mp4, … МБ","multipart, часть … МБ","","",""],["GET","video.mp4, … МБ","один поток / параллельно","","",""],["Presigned GET","audio.wav, … МБ","срок 30 с","","",""],["HEAD","image.png, … КБ","—","","—",""]]}],
+report:"В отчете привести схему развертывания, версии ПО, параметры корзин и политик, перечень проверенных операций S3 с указанием поддержанных и неподдержанных, таблицу измерений скорости, результаты проверки целостности, примеры предподписанных ссылок (с обезличенными параметрами) и вывод о пригодности выбранной реализации для хранения мультимедиа и интеграции с приложением.",
+q:["Чем объектное хранилище отличается от файлового и блочного?","Что такое корзина и ключ объекта? Является ли пространство имен иерархическим?","Что означает совместимость с S3 и почему она может быть неполной?","Для чего применяется многозагрузка и как выбирается размер части?","Что такое ETag и почему для многозагрузки он не равен MD5 файла?","Как работает предподписанная ссылка и какие риски она несет?","Чем версионирование отличается от резервного копирования?","Как обеспечивается отказоустойчивость: репликация и избыточное кодирование?","Почему двоичные данные целесообразно хранить в объектном хранилище, а метаданные – в СУБД?","Какие лицензионные обязательства возникают при использовании свободного хранилища в собственном продукте?"]},
+
+{n:2,h:4,sec:"Раздел 2",topic:"Принципы работы и основные характеристики СУБД",
+title:"Разработка структуры данных в СУБД PostgreSQL для хранения звука и видео",tags:["PostgreSQL","DDL","GIN","FTS"],
+goal:"Спроектировать и реализовать структуру данных для каталогизации мультимедийных материалов, обосновать способ хранения двоичных данных, обеспечить формирование SQL-запросов для фильтрации и релевантного поиска по атрибутам метаданных.",
+th:[
+"Каталог мультимедиа содержит технические, описательные и административные метаданные. Технические атрибуты удобно получать автоматически из анализа файла и сохранять как в структурированном виде, так и в поле JSONB в исходном виде. Разделение общей сущности медиаобъекта и специализаций «аудиодорожка», «видеодорожка» отражает реальную структуру контейнеров, содержащих несколько потоков.",
+"Реляционная модель позволяет выразить ограничения целостности: обязательные атрибуты, допустимые диапазоны длительности и битрейта, ссылочную целостность справочников, уникальность пары «корзина – ключ». Поиск обеспечивается сочетанием индексов B-tree по атрибутам фильтрации и GIN по полнотекстовому представлению описаний."],
+soft:"PostgreSQL 15 и новее; psql, pgAdmin или DBeaver; средство построения ER-диаграмм; ffprobe для извлечения технических метаданных; Python для наполнения каталога. Допускается использование экземпляра PostgreSQL в контейнере.",
+steps:[
+{t:"Определить предметную область каталога (например, учебная медиатека, архив записей экспериментов, фонотека) и перечислить не менее 15 атрибутов, разделив их на технические, описательные и административные."},
+{t:"Построить ER-диаграмму и привести схему к третьей нормальной форме. Предусмотреть сущности медиаобъекта, дорожек, справочников форматов и кодеков, тегов, авторов и связи «многие ко многим»."},
+{t:"Обосновать способ хранения двоичных данных: bytea, большие объекты или ссылка на хранилище из лабораторной работы № 1. Привести сравнительную оценку влияния на объем базы и резервное копирование."},
+{t:"Реализовать DDL-сценарий с ограничениями и индексами. Пример фрагмента:",
+ code:"CREATE TABLE media_object (\n  id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  bucket       text NOT NULL,\n  object_key   text NOT NULL,\n  media_kind   text NOT NULL CHECK (media_kind IN ('audio','video','image')),\n  mime_type    text NOT NULL,\n  size_bytes   bigint NOT NULL CHECK (size_bytes > 0),\n  duration_ms  integer CHECK (duration_ms >= 0),\n  checksum     text NOT NULL,\n  title        text NOT NULL,\n  description  text,\n  probe        jsonb NOT NULL DEFAULT '{}'::jsonb,\n  created_at   timestamptz NOT NULL DEFAULT now(),\n  UNIQUE (bucket, object_key)\n);"},
+{t:"Наполнить каталог не менее чем 40 записями на основе реально проанализированных файлов; для проверки планов запросов допускается дополнительная синтетическая генерация до нескольких тысяч строк."},
+{t:"Реализовать полнотекстовый поиск: добавить генерируемый столбец tsvector по наименованию и описанию, создать индекс GIN, при необходимости подключить расширение pg_trgm для нечеткого поиска."},
+{t:"Сформировать не менее восьми запросов: фильтрация по типу и диапазону длительности; поиск по тегам с соединением таблиц; выборка по техническим атрибутам из JSONB; полнотекстовый поиск с ранжированием; комбинированное ранжирование с учетом даты; агрегация по кодекам; постраничная выдача."},
+{t:"Выполнить EXPLAIN (ANALYZE, BUFFERS) для трех запросов до и после создания индексов, зафиксировать план, время и число обработанных строк, объяснить различия."}],
+tables:[{cap:"Влияние индексов на выполнение запросов",cols:["Запрос","Условия поиска","Индекс","План","Время до, мс","Время после, мс","Строк"],
+rows:[["Q1","kind='video' AND duration BETWEEN …","B-tree","","","",""],["Q2","полнотекстовый «…»","GIN","","","",""],["Q3","теги IN (…)","","","","",""],["Q4","probe->>'codec_name' = …","GIN (jsonb)","","","",""]]}],
+report:"Привести описание предметной области, ER-диаграмму, полный DDL-сценарий, обоснование способа хранения двоичных данных, тексты запросов и результаты их выполнения, планы выполнения с анализом, таблицу влияния индексов и вывод о том, какие атрибуты и индексы обеспечивают релевантный поиск в выбранной предметной области.",
+q:["Какие виды метаданных мультимедиа выделяют и как они получают?","Чем хранение в bytea отличается от больших объектов и внешней ссылки?","Что такое TOAST и как он влияет на хранение крупных значений?","Зачем нормализуют справочники и когда оправдан JSONB?","Как устроен полнотекстовый поиск: tsvector, tsquery, оператор @@?","Чем отличаются индексы B-tree, GIN и GiST по области применения?","Как вычисляется релевантность средствами ts_rank и в чем ее ограничения?","Что показывает EXPLAIN (ANALYZE, BUFFERS)?","Как обеспечить целостность ссылки на объект во внешнем хранилище?","Почему постраничная выдача со смещением плохо масштабируется?"]},
+
+{n:3,h:4,sec:"Раздел 2",topic:"Технологии хранения и обработки мультимедийных данных",
+title:"Разработка программы управления мультимедийными данными в СУБД PostgreSQL",tags:["psycopg","CRUD","S3","pytest"],
+goal:"Разработать приложение, обеспечивающее загрузку, просмотр, редактирование, удаление и поиск мультимедийных данных в PostgreSQL во взаимодействии с объектным хранилищем, освоить приемы безопасного доступа к базе и обеспечения согласованности данных.",
+th:[
+"Приложение строится послойно: доступ к данным, сервисная логика, интерфейс. Сервисный слой определяет границы транзакций и порядок взаимодействия с внешним хранилищем. Поскольку распределенная транзакция между СУБД и S3 отсутствует, согласованность обеспечивается порядком операций и компенсирующими действиями: сначала загружается объект, затем создается запись; при ошибке записи объект удаляется; при удалении записи объект помечается и удаляется отложенно.",
+"Безопасность доступа обеспечивается параметризованными запросами, минимально необходимыми правами учетной записи базы, хранением секретов вне исходного кода. Производительность – пулом соединений, отсутствием избыточных запросов и передачей крупных файлов по предподписанным ссылкам."],
+soft:"Python 3.11 и новее; psycopg 3 или SQLAlchemy; boto3 либо иная S3-библиотека; FFmpeg/ffprobe; по выбору – FastAPI или Flask для веб-интерфейса, Tkinter или PyQt для графического интерфейса, argparse для консольного; pytest для проверок; Alembic или SQL-сценарии миграций.",
+steps:[
+{t:"Определить интерфейс приложения (консольный, графический или веб) и составить перечень сценариев: загрузка, поиск, просмотр карточки, редактирование метаданных, удаление, скачивание, воспроизведение."},
+{t:"Реализовать слой доступа к данным с параметризованными запросами и пулом соединений; конфигурацию подключения вынести в переменные окружения, подготовить .env.example."},
+{t:"Реализовать сценарий загрузки: чтение файла, извлечение метаданных ffprobe, вычисление контрольной суммы, помещение объекта в хранилище, запись в каталог в одной транзакции, компенсация при сбое. Предусмотреть защиту от повторной загрузки дубликата."},
+{t:"Реализовать поиск с фильтрами (тип, диапазон длительности, теги, дата) и полнотекстовым запросом с ранжированием и постраничной выдачей; результаты выводить с указанием релевантности."},
+{t:"Реализовать редактирование описательных метаданных и удаление (по выбору – «мягкое» удаление с последующей очисткой), обеспечить корректное поведение при отсутствии объекта в хранилище."},
+{t:"Реализовать скачивание и воспроизведение через предподписанную ссылку; измерить время отклика операций и сравнить с вариантом проксирования потока через приложение."},
+{t:"Провести проверку устойчивости: некорректный файл, обрыв соединения с хранилищем, нарушение ограничения уникальности, попытка внедрения SQL-кода в поле поиска. Зафиксировать реакцию приложения и записи журнала."},
+{t:"Подготовить не менее трех автоматизированных проверок и продемонстрировать сквозной сценарий «загрузка – поиск – редактирование – удаление»."}],
+tables:[{cap:"Протокол операций приложения",cols:["Операция","Входные данные","Время, мс","Результат","Обработка ошибки"],
+rows:[["Загрузка","video.mp4, … МБ","","id, ключ","компенсация при сбое"],["Поиск","запрос «…», фильтры","","N записей",""],["Редактирование","теги, описание","","",""],["Удаление","id","","","отложенная очистка"],["Скачивание","presigned URL","","","истечение срока"]]}],
+report:"Привести архитектурную схему приложения, описание слоев и сценариев, ключевые фрагменты кода загрузки и поиска, порядок обеспечения согласованности, таблицу измерений, результаты проверок устойчивости и безопасности, снимки интерфейса и вывод о полноте реализованных функций и выявленных ограничениях.",
+q:["Что такое параметризованный запрос и как он предотвращает внедрение SQL-кода?","Какие свойства ACID важны для сценария загрузки мультимедиа?","Как обеспечивается согласованность каталога и объектного хранилища без распределенной транзакции?","Что такое компенсирующая операция и «мягкое» удаление?","Зачем нужен пул соединений и как он влияет на производительность?","Чем отличается работа через ORM от непосредственных SQL-запросов?","Почему крупные файлы передают по предподписанной ссылке?","Как организовать миграции схемы базы данных?","Где должны храниться ключи доступа и почему?","Какие проверки необходимы для подтверждения корректности приложения?"]},
+
+{n:4,h:4,sec:"Разделы 2–4",topic:"Алгоритмы компрессии и декомпрессии мультимедийных данных",
+title:"Разработка утилиты конвертации звука и видео",tags:["FFmpeg","CRF","SSIM","VMAF"],
+goal:"Разработать утилиту конвертации звука и видео с поддержкой различных кодеков и контейнеров, реализовать подбор параметров кодирования по заданному критерию качества и объема, экспериментально обосновать рекомендуемые профили.",
+th:[
+"Конвертация может выполняться как ремуксинг без перекодирования либо как полное транскодирование. Цепочка обработки включает разбор контейнера, декодирование, фильтрацию, кодирование и упаковку. Управление битрейтом осуществляется режимами постоянного качества, постоянного и переменного битрейта; пред настройки кодека определяют затраты времени при заданном качестве.",
+"Задача выбора оптимальных параметров формулируется как условная оптимизация: минимизировать размер при ограничении на объективное качество и время кодирования. Для видео применяются метрики PSNR, SSIM и, при наличии поддержки, VMAF; для звука – прослушивание и анализ спектра. Повторное перекодирование уже сжатого материала создает каскад потерь, поэтому эталоном всегда служит исходник без потерь."],
+soft:"FFmpeg и ffprobe (сборка с libx264, libx265, libvpx-vp9, libopus, libmp3lame, при наличии – libsvtav1 и libvmaf); Python 3.11 и новее с argparse и subprocess; VLC для проверки воспроизведения; при необходимости – MediaInfo.",
+steps:[
+{t:"Подготовить эталонные материалы: видеофрагмент 15–30 с в формате без потерь или с минимальным сжатием и аудиофрагменты двух типов (речь и музыка) в WAV/PCM. Зафиксировать их параметры через ffprobe."},
+{t:"Спроектировать утилиту: анализ входного файла, выбор профиля, формирование команды, запуск с отслеживанием прогресса, проверка результата, формирование отчета. Предусмотреть консольные параметры и пакетный режим."},
+{t:"Реализовать поддержку не менее трех видеокодеков и трех аудиокодеков, а также ремуксинга. Примеры команд:",
+ code:"ffmpeg -i in.mkv -c:v libx264 -crf 23 -preset medium -pix_fmt yuv420p \\\n       -c:a aac -b:a 128k -movflags +faststart out.mp4\nffmpeg -i in.mkv -c copy out.webm\nffmpeg -i in.wav -c:a libopus -b:a 96k out.opus"},
+{t:"Провести серию экспериментов: для одного видеокодека изменить не менее пяти значений параметра качества (например, CRF 18, 23, 28, 33, 38) и не менее трех пред настроек; для аудио – не менее четырех битрейтов."},
+{t:"Для каждого результата измерить размер, фактический битрейт, время кодирования и объективное качество (SSIM/PSNR, при наличии – VMAF), сопоставить с эталоном."},
+{t:"Реализовать функцию подбора параметров: поиск минимального битрейта (или максимального CRF), при котором качество остается не ниже заданного порога, с ограничением на время кодирования. Описать алгоритм поиска и критерий останова."},
+{t:"Проверить совместимость результатов: воспроизведение в VLC и браузере, влияние параметра faststart на начало воспроизведения, поведение при несовместимом сочетании кодека и контейнера."},
+{t:"Сформировать рекомендуемые профили для трех сценариев: веб-публикация, архивное хранение, передача по каналу с ограниченной пропускной способностью."}],
+tables:[{cap:"Сравнение кодеков и параметров кодирования",cols:["Кодек","Контейнер","Параметры","Размер, МБ","Битрейт, Мбит/с","Время, с","SSIM/VMAF","Оценка 1–5"],
+rows:[["H.264","MP4","CRF 23, medium","","","","",""],["H.264","MP4","CRF 33, fast","","","","",""],["HEVC","MP4","CRF 28, medium","","","","",""],["VP9","WebM","CRF 32, bitrate 0","","","","",""],["Opus","OGG","96 Кбит/с","","","","—",""]]}],
+report:"Привести описание архитектуры утилиты, перечень поддерживаемых кодеков и профилей, ключевые фрагменты кода формирования команд, таблицу экспериментов, графики «качество – размер» и «время – эффективность», описание алгоритма подбора параметров, результаты проверки совместимости и обоснованные рекомендации.",
+q:["Чем транскодирование отличается от ремуксинга?","Как соотносятся кодек и контейнер? Приведите допустимые и недопустимые сочетания.","Чем режим постоянного качества отличается от CBR и VBR?","На что влияет пред настройка кодека?","Что такое группа кадров и как ее длина влияет на поиск по видео и устойчивость к потерям?","Зачем указывать pix_fmt yuv420p и параметр faststart?","Какие метрики качества видео применимы и каковы их ограничения?","Почему повторное перекодирование нежелательно?","Как формализовать задачу выбора оптимальных параметров?","Какие лицензионные и патентные аспекты следует учитывать при выборе кодека?"]},
+
+{n:5,h:8,sec:"Разделы 2–4",topic:"Обработка изображений и звука",
+title:"Библиотека фильтров и конвейерная обработка звука и видео",tags:["Pipeline","NumPy","SciPy","OpenCV"],
+goal:"Разработать библиотеку классов для обработки звука и видео, реализующую конвейерную схему «источник – цепочка фильтров – приемник», обеспечить единый интерфейс фильтров, потоковую обработку и экспериментальную оценку корректности и производительности.",
+th:[
+"Конвейерная обработка требует единой модели данных и контракта фильтра. Для звука элемент конвейера описывается частотой дискретизации, числом каналов, форматом отсчетов и блоком значений; для видео – размерами кадра, форматом пикселей и меткой времени. Фильтры бывают без состояния (усиление, инверсия, преобразование цвета) и с состоянием (рекурсивные фильтры, линия задержки, межкадровое усреднение); последние обязаны корректно обрабатывать границы блоков и поддерживать сброс.",
+"Согласование форматов – обязательный этап сборки конвейера. При несовпадении параметров соседних звеньев вставляется преобразователь либо сборка завершается диагностикой. Потоковая обработка блоками ограничивает память и задержку; при этом рекурсивные фильтры должны сохранять состояние между блоками, иначе на стыках возникают щелчки и разрывы."],
+soft:"Python 3.11 и новее; numpy и scipy.signal для обработки звука; OpenCV или Pillow для кадров видео; soundfile либо wave для ввода-вывода; FFmpeg как эталон и как источник/приемник кадров через конвейер rawvideo; pytest для проверок. Допускается реализация на ином языке программирования по согласованию с преподавателем.",
+steps:[
+{stage:"Этап 1 (4 ч): архитектура и базовые фильтры"},
+{t:"Спроектировать интерфейсы. Пример учебной схемы:",
+ code:"class Filter(Protocol):\n    name: str\n    def configure(self, fmt: MediaFormat) -> MediaFormat: ...\n    def process(self, chunk: Chunk) -> Chunk: ...\n    def reset(self) -> None: ...\n\nclass Pipeline:\n    def __init__(self, source, filters: list[Filter], sink): ...\n    def run(self) -> Stats: ..."},
+{t:"Реализовать модель данных, источник и приемник для аудиофайла, механизм согласования форматов и сборку конвейера из списка фильтров, в том числе из конфигурации JSON/YAML."},
+{t:"Реализовать не менее четырех аудиофильтров: усиление, нормализация, затухание в начале и конце, рекурсивный фильтр нижних частот, линия задержки (эхо). Обязателен фильтр-«пустышка» для проверки тождественности."},
+{t:"Реализовать блочную потоковую обработку с сохранением состояния фильтров и проверить отсутствие артефактов на стыках блоков."},
+{t:"Написать модульные проверки: тождественность пустого фильтра, известный ответ для синусоиды, импульсная характеристика рекурсивного фильтра, корректность сброса состояния."},
+{stage:"Этап 2 (4 ч): видеофильтры, конфигурация и сравнение"},
+{t:"Расширить библиотеку на видео: не менее четырех фильтров (перевод в оттенки серого, изменение яркости и контраста, гауссово размытие, повышение резкости, масштабирование, наложение водяного знака или простая маска-ключ)."},
+{t:"Реализовать чтение и запись видео через взаимодействие с FFmpeg либо средствами OpenCV с сохранением меток времени и частоты кадров; проверить сохранение синхронизации при наличии звуковой дорожки."},
+{t:"Реализовать сборку комбинированных цепочек из конфигурационного файла и обработку одного материала не менее чем тремя различными цепочками."},
+{t:"Измерить производительность: время обработки, кадров в секунду, коэффициент реального времени, пиковое потребление памяти для блоков различного размера."},
+{t:"Сопоставить результаты с эквивалентной цепочкой фильтров FFmpeg (-af, -vf) по качеству (покомпонентная разность, PSNR) и по времени; объяснить расхождения."}],
+extra:{t:"Тестирование и оценка производительности",p:"В отчете приводится методика измерений: аппаратура, число повторов, способ исключения влияния дискового кеша, размер блока. Корректность подтверждается сравнением с эталонной реализацией и тестами на синтетических сигналах. Отдельно оценивается влияние размера блока на задержку и пропускную способность и объясняется наблюдаемый компромисс."},
+tables:[{cap:"Производительность фильтров и цепочек",cols:["Фильтр/цепочка","Параметры","Размер блока","Время, с","Кадр/с или кратность реального времени","Память, МБ","Отличие от эталона"],
+rows:[["Gain","+6 дБ","1024 отсчета","","","",""],["Low-pass","срез 4 кГц","1024 / 4096","","","",""],["Blur + Sharpen","sigma=1,5; k=0,5","кадр","","","","PSNR …"],["Полная цепочка","…","","","","",""]]}],
+report:"Привести диаграмму классов и схему конвейера, описание модели данных и механизма согласования форматов, листинги ключевых интерфейсов и не менее двух фильтров, конфигурации цепочек, результаты модульных проверок, таблицу производительности, сравнение с FFmpeg и вывод о применимости библиотеки для пакетной и потоковой обработки.",
+q:["В чем состоит паттерн «конвейер» и какие преимущества он дает?","Зачем необходимо согласование форматов между звеньями?","Чем фильтр с состоянием отличается от фильтра без состояния?","Почему блочная обработка рекурсивного фильтра требует сохранения состояния?","Как соотносятся размер блока, задержка и пропускная способность?","Что показывает коэффициент реального времени?","Как проверяется корректность цифровой фильтрации?","Как сохраняются метки времени и синхронизация звука и видео?","Какие накладные расходы возникают при копировании буферов?","Чем собственная библиотека фильтров отличается от использования фильтрографа FFmpeg?"]},
+
+{n:6,h:4,sec:"Разделы 2–4",topic:"Сравнение различных программных средств для работы с мультимедийными данными",
+title:"Сравнительный обзор программных средств работы с мультимедийными данными",tags:["Open Source","Лицензии","Методика"],
+goal:"Составить обзорную сравнительную таблицу программных средств работы с мультимедийными данными на основе открытого и свободного программного обеспечения, освоить воспроизводимую методику сравнения и сформулировать рекомендации по выбору инструмента для заданных сценариев.",
+th:[
+"Корректное сравнение требует единой методики: фиксированных версий и даты проверки, одинакового тестового материала и аппаратных условий, опоры на официальные источники. Критерии должны быть операциональными, то есть допускающими проверку, а не оценочные суждения. Лицензия рассматривается как самостоятельный критерий, поскольку определяет допустимые способы интеграции в собственный продукт.",
+"Полезно различать средства по уровню взаимодействия: графический интерфейс, командная строка, программный интерфейс (библиотека). Для автоматизации и встраивания в сервисы решающим является наличие API и стабильного интерфейса командной строки, тогда как для разовых творческих задач важнее удобство интерфейса."],
+soft:"Объекты обзора (не менее десяти): FFmpeg, GStreamer, VLC/libVLC, mpv, ImageMagick, GIMP, Krita, Inkscape, Audacity, SoX, Ardour, Kdenlive, Shotcut, Blender (VSE), OBS Studio, HandBrake, MediaInfo, MKVToolNix, OpenCV, Pillow, librosa, MoviePy, MinIO, PostgreSQL. Проприетарные продукты допускается включать только как справочный эталон с явным указанием их статуса.",
+steps:[
+{t:"Определить сценарии использования, для которых выполняется сравнение (например: пакетное транскодирование на сервере; монтаж учебного видео; интерактивная обработка звука в приложении; каталогизация медиатеки)."},
+{t:"Сформировать перечень критериев (не менее восьми): назначение, лицензия, поддерживаемые форматы и кодеки, тип интерфейса и наличие API, языковые привязки, платформы, аппаратное ускорение, потоковая обработка, требования к ресурсам, документация, активность разработки, порог освоения."},
+{t:"Собрать сведения из официальной документации и репозиториев, зафиксировав версию и дату обращения. Для активности разработки указать дату последнего релиза и характер сопровождения."},
+{t:"Заполнить сводную таблицу, избегая незаполненных ячеек: при отсутствии сведений указывается «не подтверждено» со ссылкой на источник."},
+{t:"Провести проверочный эксперимент: одну и ту же задачу (например, транскодирование клипа в H.264 720p или пакетное изменение размера изображений) выполнить двумя-тремя средствами, измерив время, размер результата и потребление памяти."},
+{t:"Сформировать матрицу рекомендаций «сценарий – рекомендуемое средство – обоснование – ограничения»."},
+{t:"Отдельно проанализировать лицензионные последствия: какие из рассмотренных решений допустимо встраивать в закрытый продукт, какие требуют раскрытия исходного кода, какие имеют патентные ограничения по кодекам."}],
+tables:[{cap:"Сводная сравнительная таблица",cols:["Средство","Версия","Лицензия","Назначение","Форматы/кодеки","Интерфейс/API","Платформы","Апп. ускорение","Активность","Ограничения"],
+rows:[["FFmpeg","","","","","CLI, libav*","","","",""],["GStreamer","","","","","CLI, API","","","",""],["Kdenlive","","","","","GUI","","","",""],["Audacity","","","","","GUI","","","",""],["ImageMagick","","","","","CLI, API","","","",""]]}],
+report:"Привести методику сравнения и перечень сценариев, сводную таблицу, результаты проверочного эксперимента с таблицей измерений, матрицу рекомендаций, анализ лицензий и список источников с датами обращения. В выводах указать, какие критерии оказались решающими для каждого сценария и почему сравнение «по названию» некорректно.",
+q:["Чем свободное ПО отличается от открытого и от бесплатного?","В чем различие лицензий GPL, LGPL, AGPL, Apache и MIT?","Что такое copyleft и как он влияет на распространение производного продукта?","Почему лицензия реализации кодека и патентные права – разные вопросы?","Какие критерии сравнения являются проверяемыми, а какие – оценочными?","Как обеспечивается воспроизводимость сравнения инструментов?","Чем отличаются средства с GUI, CLI и API по возможностям автоматизации?","Почему результаты сравнения зависят от версии и сборки?","Как оценивать активность и устойчивость проекта?","Какие ограничения имеет включение проприетарного продукта в обзор открытого ПО?"]},
+
+{n:7,h:4,sec:"Разделы 2–4",topic:"Использование программных средств для обработки мультимедийных данных",
+title:"Нелинейный видеомонтаж с применением хромакея и сегментации объектов",tags:["Kdenlive","Chromakey","LUFS","Композитинг"],
+goal:"На основе нескольких мультимедийных файлов получить единый видеоролик средствами нелинейного монтажа с совмещением видео и звука, применить удаление цветного фона (хромакей) и сегментацию объектов, оценить качество композитинга и параметры экспорта.",
+th:[
+"Нелинейный монтаж выполняется в проекте, содержащем таймлайн и ссылки на исходные материалы; изменения недеструктивны. Совмещение планов производится по альфа-каналу; при работе с хромакеем качество определяется равномерностью фона, настройками порога, подавлением цветного отсвета и растушевкой края. Субдискретизация цветности 4:2:0 и сильное сжатие исходника ухудшают границу объекта, поэтому материал для съемки под ключ готовят заранее.",
+"При неоднородном фоне применяется сегментация: интерактивное выделение переднего плана, алгоритмы на основе обученных моделей, покадровые маски. Звуковая часть требует синхронизации, плавных стыков и нормализации громкости; для веб-публикации часто ориентируются на интегральную громкость порядка −16…−14 LUFS при истинном пиковом уровне не выше −1 dBTP, для вещания применяется норма −23 LUFS."],
+soft:"Kdenlive, Shotcut, OpenShot или Blender (VSE) – нелинейный монтаж; OBS Studio – запись исходного материала; GIMP – подготовка масок и фонов; FFmpeg – анализ и дополнительное кодирование; при выполнении расширенного задания – OpenCV (GrabCut), rembg, MediaPipe или иная свободная реализация сегментации.",
+steps:[
+{t:"Подготовить исходные материалы: фон (видео или изображение), план с объектом на однотонном фоне, дополнительный план с неоднородным фоном для сегментации, звуковую дорожку речи и музыкальный фрагмент. Зафиксировать разрешение, частоту кадров и параметры сжатия исходников."},
+{t:"Создать проект с параметрами, соответствующими основному материалу; при необходимости включить прокси-режим и объяснить его влияние на отзывчивость и на итоговый рендер."},
+{t:"Собрать таймлайн не менее чем из трех видеодорожек и двух звуковых: фон, объект, графический элемент (титр или логотип), речь и музыка. Выполнить подрезку и расстановку фрагментов, обеспечив последовательность длительностью 30–60 с."},
+{t:"Применить фильтр хромакея к плану с однотонным фоном. Подобрать порог, подавление отсвета и растушевку; зафиксировать параметры и показать характерные дефекты (ореол, «дыры» в объекте, остаточный фон) на увеличенных фрагментах."},
+{t:"Выполнить выделение объекта на плане с неоднородным фоном методом сегментации или маской, совместить результат с фоном и сравнить с хромакеем по качеству границы и трудоемкости."},
+{t:"Выполнить звуковой монтаж: синхронизацию речи с изображением, плавные переходы, приглушение музыки на время речи, нормализацию громкости; измерить итоговые показатели громкости и пикового уровня."},
+{t:"Экспортировать ролик не менее чем в двух профилях (например, MP4/H.264 для публикации и WebM/VP9 для веб-встраивания). Зафиксировать параметры, время рендеринга, размер и фактический битрейт."},
+{t:"Проверить результат: воспроизведение в VLC и браузере, покадровый контроль сложных участков, контроль синхронизации звука и изображения на всем протяжении."}],
+tables:[
+{cap:"Монтажный план и наблюдения",cols:["Этап/дорожка","Содержание","Параметры","Наблюдения и дефекты"],
+rows:[["V1","Фон","",""],["V2","Объект, хромакей","порог …, spill …, feather …","ореол/остаточный фон"],["V2а","Объект, сегментация","метод …, маска …","качество границы"],["A1","Речь","усиление …, нормализация …",""],["A2","Музыка","приглушение …, crossfade …",""]]},
+{cap:"Профили экспорта",cols:["Профиль","Разрешение/FPS","Кодек/контейнер","Битрейт","Размер","Время рендера","Замечания"],
+rows:[["Публикация","1920×1080/30","H.264/MP4","","","",""],["Веб","1280×720/30","VP9/WebM","","","",""]]}],
+report:"Привести монтажный план и снимок таймлайна, параметры исходных материалов, настройки хромакея и сегментации, увеличенные фрагменты с характерными дефектами границы, результаты звукового монтажа с показателями громкости, таблицу профилей экспорта и вывод о влиянии качества исходника и метода выделения на итоговый результат.",
+q:["Чем нелинейный монтаж отличается от линейного?","Что такое альфа-канал и чем прямой альфа отличается от предумноженного?","Какие условия съемки обеспечивают качественный хромакей?","Как субдискретизация цветности влияет на границу объекта?","Что такое подавление цветного отсвета и растушевка края?","В каких случаях сегментация предпочтительнее хромакея?","Зачем применяются прокси-материалы и влияют ли они на итоговый рендер?","Как контролируется громкость и что показывают LUFS и True Peak?","Как проверяется синхронизация звука и видео?","Какие параметры экспорта определяют совместимость и размер ролика?"]},
+
+{n:8,h:2,sec:"Раздел 5",topic:"Мультимедийные технологии в науке и образовании",
+title:"Мультимедийные технологии в науке и образовании",tags:["Streamlit","Web Audio","Визуализация"],
+goal:"Разработать простейшее графическое или веб-приложение предметной области «Наука и образование» с применением мультимедийных технологий, обосновать выбор технологии и рассмотреть особенности ее применения в учебном или исследовательском сценарии.",
+th:[
+"В научных и образовательных приложениях мультимедиа служит средством объяснения, поэтому оценивается не только техническая реализация, но и корректность содержания: соответствие единиц измерения, обозначений и масштабов, воспроизводимость вычислений, наличие пояснений и источников. Интерактивность оправдана тогда, когда изменение параметра сопровождается наглядным и объяснимым результатом.",
+"Типовые учебные сюжеты, связанные с дисциплиной: демонстрация алиасинга при изменении частоты дискретизации; визуализация шума квантования при изменении разрядности; сопоставление размера и качества изображения при сжатии; спектрограмма звукового сигнала; аннотированная видеолекция с субтитрами и контрольными вопросами."],
+soft:"Python с numpy, scipy, matplotlib; Streamlit, Gradio, Dash или Jupyter с ipywidgets для быстрого интерфейса; либо веб-приложение на HTML/JavaScript с Canvas, Web Audio API и библиотекой построения графиков. Дополнительно – FFmpeg для подготовки материалов, средство создания субтитров.",
+steps:[
+{t:"Выбрать узкую задачу и сформулировать учебную цель: что именно должен понять пользователь после работы с приложением. Обосновать выбор сюжета и технологии."},
+{t:"Подготовить данные: синтетический сигнал либо реальный медиафайл с известными параметрами и подтвержденным правом использования."},
+{t:"Реализовать приложение с не менее чем двумя управляемыми параметрами и наглядным выводом (график, спектрограмма, изображение, воспроизведение звука). Обеспечить подписи осей и единиц, поясняющий текст и индикацию текущего режима."},
+{t:"Реализовать элемент обратной связи: контрольный вопрос, задание на предсказание результата или сравнение вариантов; описать ожидаемый ответ."},
+{t:"Обеспечить доступность: текстовые альтернативы, субтитры при наличии видео, контрастность, управление с клавиатуры."},
+{t:"Проверить корректность: сопоставить результат с аналитическим расчетом или эталонной библиотекой, зафиксировать расхождение; проверить воспроизводимость при повторном запуске."},
+{t:"Подготовить краткий методический сценарий использования (3–5 шагов) и продемонстрировать работу приложения."}],
+tables:[{cap:"Состав приложения и проверка корректности",cols:["Элемент","Реализация","Параметр/значение","Проверка корректности"],
+rows:[["Данные","","",""],["Визуализация","","",""],["Управление","","диапазон …",""],["Обратная связь","","",""]]}],
+report:"Привести постановку задачи и учебную цель, обоснование выбора технологии и ее альтернатив, описание архитектуры приложения, ключевые фрагменты кода, снимки интерфейса, результаты проверки корректности и воспроизводимости, методический сценарий и вывод об особенностях применения выбранной технологии в образовании.",
+q:["Какие требования предъявляются к научной визуализации?","Как обеспечивается воспроизводимость вычислительного эксперимента?","В чем дидактическая ценность интерактивности и когда она избыточна?","Какие средства доступности необходимо предусмотреть?","Чем быстрый интерфейс на Streamlit отличается от собственного веб-приложения?","Как проверить корректность демонстрации алиасинга или квантования?","Какие права на используемые медиаматериалы необходимо учитывать?","Как оценивать эффективность учебного приложения?"]},
+
+{n:9,h:2,sec:"Раздел 5",topic:"Мультимедиа в играх и развлечениях",
+title:"Мультимедийные технологии в играх и развлечениях",tags:["Godot","Phaser","Атлас","60 fps"],
+goal:"Разработать простейшее графическое или веб-приложение предметной области «Игры и развлечения» с применением мультимедийных технологий, обосновать выбор технологии, реализовать конвейер подготовки ресурсов и оценить производительность.",
+th:[
+"Интерактивные приложения реального времени ограничены бюджетом времени кадра: при 60 кадрах/с на всю обработку отводится около 16,7 мс. Движение и анимация привязываются к прошедшему времени, а не к номеру кадра. Графические ресурсы объединяются в атласы для сокращения числа переключений текстуры, звук разделяется на короткие эффекты с малой задержкой и музыку, воспроизводимую потоково.",
+"В браузере действуют ограничения на автоматическое воспроизведение звука: контекст воспроизведения активируется после действия пользователя. Форматы ресурсов подбираются по компромиссу «объем – качество – скорость декодирования»: изображения – PNG или WebP, музыка – Ogg Vorbis или Opus, короткие эффекты – несжатый PCM. Обязательным элементом является указание авторства и лицензий используемых материалов."],
+soft:"Godot Engine, Pygame, Phaser, PixiJS или Three.js; GIMP/Krita для подготовки графики; Audacity и FFmpeg для подготовки звука; свободные наборы ресурсов с лицензиями CC0 или CC-BY; браузер и средства разработчика для профилирования веб-версии.",
+steps:[
+{t:"Выбрать жанр простейшего приложения (аркада, интерактивная игрушка, музыкальный тренажер, викторина с медиа) и определить минимальный набор механик и ресурсов."},
+{t:"Обосновать выбор технологии с учетом платформы распространения, требований к задержке и лицензионных условий; сопоставить не менее двух альтернатив."},
+{t:"Подготовить конвейер ресурсов: исходные материалы, преобразование в целевые форматы, сборка атласа, нормализация громкости эффектов. Составить таблицу ресурсов с указанием формата, размера и лицензии."},
+{t:"Реализовать приложение: игровой цикл, управление, не менее пяти графических элементов, анимация, не менее трех звуковых эффектов и фоновая музыка с приглушением при срабатывании эффекта."},
+{t:"Реализовать загрузку ресурсов с индикацией прогресса; для веб-версии корректно обработать активацию звука после действия пользователя."},
+{t:"Измерить производительность: среднюю и минимальную частоту кадров, время до первого взаимодействия, объем загружаемых ресурсов, потребление памяти. Зафиксировать условия измерения."},
+{t:"Провести проверку удобства: краткое тестирование с участием не менее двух пользователей, зафиксировать замечания и внести не менее одного улучшения."}],
+tables:[
+{cap:"Ресурсы приложения",cols:["Ресурс","Формат","Исходный размер","Итоговый размер","Лицензия/автор"],
+rows:[["Спрайты","PNG/атлас","","",""],["Музыка","Ogg/Opus","","",""],["Эффекты","WAV","","",""]]},
+{cap:"Показатели производительности",cols:["Показатель","Значение","Условия измерения"],
+rows:[["Средняя частота кадров","",""],["Минимальная частота кадров","",""],["Время до первого взаимодействия","",""],["Объем ресурсов","",""]]}],
+report:"Привести описание замысла и механик, обоснование выбора технологии, схему конвейера ресурсов с таблицей форматов и лицензий, ключевые фрагменты кода игрового цикла и работы со звуком, снимки экрана, таблицу показателей производительности, результаты пользовательской проверки и вывод об особенностях применения мультимедиа в интерактивных приложениях.",
+q:["Как связаны частота кадров и бюджет времени на обработку?","Почему движение привязывают к прошедшему времени?","Что такое атлас спрайтов и какую проблему он решает?","Как выбираются форматы звука для эффектов и музыки?","Что определяет задержку воспроизведения звука в браузере?","Почему автоматическое воспроизведение звука ограничено?","Как организовать потоковую подгрузку ресурсов?","Какие лицензионные требования предъявляются к сторонним ресурсам?","Как измеряется производительность интерактивного приложения?","Чем игровые движки с открытой лицензией отличаются от проприетарных по условиям распространения продукта?"]}
+];
+
+var QUESTIONS=[
+["Какие слои выделяют в архитектуре системы хранения и управления мультимедиа?","1.1"],
+["Почему двоичные данные и метаданные целесообразно разделять?","1.1"],
+["Чем объектное хранилище отличается от файлового и блочного?","1.2"],
+["Что такое корзина, ключ объекта и версия объекта?","1.2"],
+["Какие операции включает базовый интерфейс S3?","1.2"],
+["Что означает совместимость с S3 и как ее проверяют?","1.2"],
+["Для чего применяется многозагрузка и как выбирается размер части?","1.2"],
+["Что такое ETag и в каких случаях он не равен MD5 файла?","1.2"],
+["Как работает предподписанная ссылка и какие ограничения она накладывает?","1.2"],
+["Чем репликация отличается от избыточного кодирования?","1.1"],
+["Какие свободные S3-совместимые реализации применимы и чем различаются?","1.2"],
+["Какие виды метаданных мультимедиа выделяют?","1.3"],
+["Как извлекаются технические метаданные файла?","1.3"],
+["Чем хранение bytea отличается от больших объектов и внешней ссылки?","1.3"],
+["Что такое TOAST и как он влияет на характеристики базы?","1.3"],
+["Зачем нормализуют схему каталога и когда оправдан JSONB?","1.3"],
+["Какие ограничения целостности необходимы в каталоге мультимедиа?","1.3"],
+["Как устроен полнотекстовый поиск в PostgreSQL?","1.4"],
+["Чем отличаются индексы B-tree, GIN и GiST?","1.4"],
+["Как вычисляется релевантность и как строится комбинированное ранжирование?","1.4"],
+["Что показывает EXPLAIN (ANALYZE, BUFFERS)?","1.4"],
+["Чем постраничная выдача со смещением отличается от ключевого множества?","1.4"],
+["Как обеспечивается согласованность каталога и объектного хранилища?","1.5"],
+["Что такое компенсирующая операция и идемпотентность?","1.5"],
+["Зачем нужны параметризованные запросы и пул соединений?","1.5"],
+["Как организуются миграции схемы и управление конфигурацией?","1.5"],
+["Чем транскодирование отличается от ремуксинга?","1.6"],
+["Как соотносятся кодек и контейнер?","1.6"],
+["Чем режимы CRF, CBR и VBR отличаются по области применения?","1.6"],
+["На что влияют пред настройка кодека, профиль и уровень?","1.6"],
+["Как формализуется задача выбора оптимальных параметров кодирования?","1.6"],
+["Какие объективные метрики качества видео применимы и каковы их ограничения?","1.6"],
+["Почему повторное перекодирование с потерями нежелательно?","1.6"],
+["В чем состоит конвейерная модель обработки и какие интерфейсы она требует?","1.7"],
+["Зачем необходимо согласование форматов между фильтрами?","1.7"],
+["Чем фильтры с состоянием отличаются от фильтров без состояния?","1.7"],
+["Как размер блока влияет на задержку, память и пропускную способность?","1.7"],
+["Что показывает коэффициент реального времени?","1.7"],
+["Как проверяется корректность реализованного фильтра?","1.7"],
+["Как сохраняются метки времени и синхронизация звука и видео при обработке?","1.7"],
+["Чем свободное ПО отличается от открытого и бесплатного?","1.10"],
+["В чем различие лицензий GPL, LGPL, AGPL, Apache, MIT?","1.10"],
+["Какие критерии сравнения программных средств являются проверяемыми?","1.10"],
+["Как обеспечивается воспроизводимость сравнения инструментов?","1.10"],
+["Что такое нелинейный монтаж и недеструктивное редактирование?","1.8"],
+["Как работает хромакей и что такое подавление цветного отсвета?","1.8"],
+["Когда сегментация объекта предпочтительнее цветового ключа?","1.8"],
+["Как нормализуется громкость и что показывают LUFS и True Peak?","1.8"],
+["Какие требования предъявляются к мультимедиа в научных и образовательных приложениях?","1.9"],
+["Какие ограничения реального времени определяют выбор форматов ресурсов в играх?","1.9"]
+];
+
+var SOURCES=[
+{t:"Мультимедийные технологии. Социальные сервисы в образовании: практикум.",d:"Москва: Ай Пи Ар Медиа, 2024. – 131 с. – ISBN 978-5-4497-3465-5. – Текст: электронный // IPR SMART: цифровой образовательный ресурс.",u:""},
+{t:"Катунин, Г. П. Основы мультимедийных технологий: учебное пособие для вузов.",d:"3-е изд., стер. – Санкт-Петербург: Лань, 2023. – 784 с. – ISBN 978-5-507-46863-8.",u:""},
+{t:"Сидельников, Г. М. Цифровая обработка сигналов мультимедиа: учебное пособие.",d:"Новосибирск: Сибирский государственный университет телекоммуникаций и информатики, 2017. – 111 с.",u:""},
+{t:"Селянкин, В. В. Компьютерное зрение. Анализ и обработка изображений: учебное пособие для вузов.",d:"3-е изд., стер. – Санкт-Петербург: Лань, 2023. – 152 с. – ISBN 978-5-507-45583-6.",u:""},
+{t:"Никулин, Е. А. Компьютерная графика. Модели и алгоритмы: учебное пособие для вузов.",d:"3-е изд., стер. – Санкт-Петербург: Лань, 2024. – 708 с. – ISBN 978-5-507-47600-8.",u:""},
+{t:"Горошкин, А. Н. Основы управления мультимедийными данными: методические указания по выполнению лабораторных работ. Часть 1.",d:"Красноярск: СибГУ им. М. Ф. Решетнева, 2026.",u:""},
+{t:"PostgreSQL Documentation",d:"Разделы Data Definition, Indexes, Full Text Search, JSON Types, Performance Tips.",u:"https://www.postgresql.org/docs/"},
+{t:"FFmpeg Documentation",d:"FFmpeg Filters, Codecs, Formats, ffprobe.",u:"https://ffmpeg.org/documentation.html"},
+{t:"Amazon S3 API Reference",d:"Операции с объектами, multipart upload, подпись запросов, presigned URL.",u:"https://docs.aws.amazon.com/AmazonS3/latest/API/"},
+{t:"MinIO Documentation",d:"Развертывание, mc, политики доступа, версионирование.",u:"https://docs.min.io/"},
+{t:"GStreamer Application Development Manual",d:"Конвейерная обработка, элементы и согласование форматов.",u:"https://gstreamer.freedesktop.org/documentation/"},
+{t:"Kdenlive Manual",d:"Композитинг, хромакей, звуковой монтаж.",u:"https://docs.kdenlive.org/"},
+{t:"OpenCV Documentation",d:"Обработка кадров, сегментация переднего плана.",u:"https://docs.opencv.org/"},
+{t:"SciPy Documentation: scipy.signal",d:"Цифровая фильтрация, состояния фильтров, блочная обработка.",u:"https://docs.scipy.org/doc/scipy/reference/signal.html"},
+{t:"Godot Engine Documentation",d:"Игровой цикл, ресурсы, звук, экспорт проекта.",u:"https://docs.godotengine.org/"},
+{t:"MDN Web Docs: Web Audio API, HTML media elements, Autoplay guide",d:"Воспроизведение и активация звука в браузере.",u:"https://developer.mozilla.org/"},
+{t:"Recommendation ITU-R BS.1770 / EBU R 128",d:"Измерение громкости аудиосигнала и нормализация.",u:""},
+{t:"GNU Operating System: Various Licenses and Comments about Them",d:"Сопоставление свободных и открытых лицензий.",u:"https://www.gnu.org/licenses/license-list.html"}
+];
+
+var D=document, W=window;
+function $(id){return D.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function pad2(n){return n<10?"0"+n:""+n}
+var ICONS={
+cloud:'<path d="M6 18a4 4 0 0 1 .6-8 6 6 0 0 1 11.6 1.6A3.5 3.5 0 0 1 18 18H6z"/>',
+db:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+app:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 13h6M7 16h4"/>',
+wave:'<path d="M2 12h3l2-7 3 14 3-11 2 6h7"/>',
+filter:'<path d="M4 5h16l-6 7v6l-4 2v-8L4 5z"/>',
+chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+film:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 12h18"/>',
+edu:'<path d="M12 4 2 9l10 5 10-5-10-5z"/><path d="M6 12v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/>',
+game:'<rect x="2" y="7" width="20" height="12" rx="4"/><path d="M7 12v3M5.5 13.5h3M16 12.5h.01M18.5 15h.01"/>',
+book:'<path d="M4 4h9a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4V4z"/><path d="M20 4h-4v13.5"/>',
+target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+check:'<path d="m4 12 5 5L20 6"/>',
+copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+reset:'<path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/>',
+dice:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8h.01M16 16h.01M12 12h.01"/>',
+down:'<path d="M12 4v12M6 12l6 6 6-6M4 20h16"/>',
+right:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+left:'<path d="M19 12H5M11 18l-6-6 6-6"/>',
+info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>',
+close:'<path d="M6 6l12 12M18 6L6 18"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+list:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+flask:'<path d="M9 3h6M10 3v6l-6 9a2 2 0 0 0 1.7 3h12.6a2 2 0 0 0 1.7-3l-6-9V3"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+up:'<path d="m6 15 6-6 6 6"/>',
+snd1:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 8.5a5 5 0 0 1 0 7"/>',
+snd0:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="m17 9 5 6M22 9l-5 6"/>',
+menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+print:'<path d="M6 9V3h12v6M6 18H4v-6h16v6h-2"/><rect x="8" y="14" width="8" height="7"/>'
+};
+function ico(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(ICONS[n]||"")+'</svg>'}
+var TONE=["","c","m","l"];
+
+var KEY="oumd-app-v4";
+var DEF={hue:265,glow:100,particles:90,speed:100,wave:100,turb:70,grid:64,gop:16,grain:5,scan:35,mode:"wave",scanOn:true,fs:16,paused:false};
+var REDUCED=false;
+try{REDUCED=W.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+function nsteps(l){var c=0;for(var i=0;i<l.steps.length;i++){if(l.steps[i].t)c++}return c}
+function labBy(n){for(var i=0;i<LABS.length;i++){if(LABS[i].n===n)return LABS[i]}return null}
+var S={steps:{},known:{},proto:{},plan:[],views:[],deck:{},sound:true,filter:{q:"",sec:"all",sort:"num",view:"grid"}};
+var TOTAL_STEPS=0,TOTAL_HOURS=0,i0,k0;
+for(i0=0;i0<LABS.length;i0++){S.plan.push(LABS[i0].n);TOTAL_STEPS+=nsteps(LABS[i0]);TOTAL_HOURS+=LABS[i0].h}
+for(k0 in DEF){if(Object.prototype.hasOwnProperty.call(DEF,k0))S.deck[k0]=DEF[k0]}
+function doneOf(l){var a=S.steps[l.n];if(!a)return 0;var c=0;for(var i=0;i<a.length;i++){if(a[i])c++}return c}
+function pctOf(l){return Math.round(doneOf(l)/nsteps(l)*100)}
+function totalDone(){var c=0;for(var i=0;i<LABS.length;i++)c+=doneOf(LABS[i]);return c}
+function hoursDone(){var c=0;for(var i=0;i<LABS.length;i++){if(pctOf(LABS[i])===100)c+=LABS[i].h}return c}
+function clean(d){
+  var o={steps:{},known:{},proto:{},plan:[],views:[]},i;
+  for(i=0;i<LABS.length;i++)o.plan.push(LABS[i].n);
+  if(!d||typeof d!=="object")return o;
+  if(d.steps&&typeof d.steps==="object"){
+    for(i=0;i<LABS.length;i++){
+      var l=LABS[i],a=d.steps[l.n],len=nsteps(l);
+      if(a&&a.length!==undefined){var arr=[];for(var j=0;j<len;j++)arr.push(!!a[j]);o.steps[l.n]=arr}
+    }
+  }
+  if(d.known&&typeof d.known==="object"){for(var k in d.known){if(d.known[k])o.known[k]=true}}
+  if(d.proto&&typeof d.proto==="object"){
+    for(var p in d.proto){
+      var v=d.proto[p];
+      if(v&&typeof v==="object"&&v.length!==undefined){
+        var rows=[];
+        for(var r=0;r<v.length;r++){
+          if(v[r]&&v[r].length!==undefined){
+            var row=[];for(var c=0;c<v[r].length;c++)row.push(String(v[r][c]==null?"":v[r][c]));
+            rows.push(row);
+          }
+        }
+        if(rows.length)o.proto[p]=rows;
+      }
+    }
+  }
+  if(d.plan&&d.plan.length===LABS.length){
+    var pp=[],ok=true;
+    for(i=0;i<d.plan.length;i++)pp.push(parseInt(d.plan[i],10));
+    for(i=0;i<LABS.length;i++){if(pp.indexOf(LABS[i].n)<0)ok=false}
+    if(ok)o.plan=pp;
+  }
+  if(d.views&&d.views.length!==undefined){
+    for(i=0;i<d.views.length;i++){
+      var vv=d.views[i];
+      if(vv&&typeof vv.name==="string")o.views.push({name:vv.name,q:String(vv.q||""),sec:String(vv.sec||"all"),sort:String(vv.sort||"num")});
+    }
+  }
+  return o;
+}
+try{
+  var raw=W.localStorage.getItem(KEY);
+  if(raw){
+    var p=JSON.parse(raw),c=clean(p);
+    S.steps=c.steps;S.known=c.known;S.proto=c.proto;S.plan=c.plan;S.views=c.views;
+    if(p.deck){for(var dk in DEF){
+      if(!Object.prototype.hasOwnProperty.call(DEF,dk))continue;
+      var v=p.deck[dk];
+      if(typeof DEF[dk]==="number"&&typeof v==="number"&&isFinite(v))S.deck[dk]=v;
+      else if(typeof DEF[dk]==="boolean"&&typeof v==="boolean")S.deck[dk]=v;
+      else if(dk==="mode"&&(v==="wave"||v==="spectrum"||v==="scope"))S.deck[dk]=v;
+    }}
+    if(typeof p.sound==="boolean")S.sound=p.sound;
+    if(p.filter){
+      S.filter.q=String(p.filter.q||"");
+      S.filter.sec=String(p.filter.sec||"all");
+      S.filter.sort=["num","hours","progress","plan"].indexOf(p.filter.sort)>=0?p.filter.sort:"num";
+      S.filter.view=p.filter.view==="list"?"list":"grid";
+    }
+  }
+}catch(e){}
+if(REDUCED&&S.deck.speed>60)S.deck.speed=40;
+var saveT=0;
+function save(){W.clearTimeout(saveT);saveT=W.setTimeout(function(){try{W.localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},200)}
+function snap(){return JSON.parse(JSON.stringify({steps:S.steps,known:S.known,proto:S.proto,plan:S.plan,views:S.views}))}
+function undo(s){var c=clean(s);S.steps=c.steps;S.known=c.known;S.proto=c.proto;S.plan=c.plan;S.views=c.views;save();KEEP=true;render();toast("Действие отменено","ok")}
+
+var SND={ctx:null,gain:null,
+ init:function(){if(this.ctx)return;try{var C=W.AudioContext||W.webkitAudioContext;if(!C)return;this.ctx=new C();this.gain=this.ctx.createGain();this.gain.gain.value=.05;this.gain.connect(this.ctx.destination)}catch(e){}},
+ beep:function(f,dur,type,vol){
+   if(!S.sound)return;this.init();if(!this.ctx)return;
+   try{if(this.ctx.state==="suspended")this.ctx.resume()}catch(e){}
+   try{
+     var t=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain();
+     o.type=type||"sine";o.frequency.setValueAtTime(f,t);o.connect(g);g.connect(this.gain);
+     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.6*(vol==null?1:vol),t+.008);
+     g.gain.exponentialRampToValueAtTime(.0001,t+(dur||.08));
+     o.start(t);o.stop(t+(dur||.08)+.02);
+   }catch(e){}
+ },
+ tick:function(){this.beep(880,.05,"triangle",.5)},
+ yes:function(){var s=this;s.beep(660,.07);W.setTimeout(function(){s.beep(990,.09,"sine",.8)},60)},
+ no:function(){this.beep(340,.08,"sine",.6)},
+ flip:function(){this.beep(520,.06,"triangle",.6)},
+ win:function(){var s=this;[523,659,784,1047].forEach(function(f,i){W.setTimeout(function(){s.beep(f,.14,"sine",.7)},i*80)})}
+};
+function paintSound(){
+  var b=$("sndBtn");if(!b)return;
+  b.className="ib"+(S.sound?" on":"");
+  b.setAttribute("aria-pressed",S.sound?"true":"false");
+  b.innerHTML=ico(S.sound?"snd1":"snd0")+'<span class="lb">'+(S.sound?"Звук":"Тихо")+'</span>';
+}
+function toast(msg,kind,label,fn,ms){
+  var box=$("toasts");if(!box)return;
+  while(box.children.length>2)box.removeChild(box.firstChild);
+  var el=D.createElement("div");el.className="toast"+(kind?" "+kind:"");
+  var sp=D.createElement("span");sp.textContent=msg;el.appendChild(sp);
+  if(label){var b=D.createElement("button");b.type="button";b.textContent=label;
+    b.onclick=function(ev){ev.stopPropagation();if(fn)fn();if(el.parentNode)el.parentNode.removeChild(el)};el.appendChild(b)}
+  box.appendChild(el);
+  W.setTimeout(function(){el.style.transition="opacity .3s,transform .3s";el.style.opacity="0";el.style.transform="translateY(10px)";
+    W.setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},320)},ms||4600);
+}
+function legacyCopy(t){
+  try{
+    var ta=D.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");
+    ta.style.cssText="position:fixed;top:0;left:-9999px;opacity:0";
+    D.body.appendChild(ta);ta.select();if(ta.setSelectionRange)ta.setSelectionRange(0,t.length);
+    var ok=D.execCommand("copy");ta.parentNode.removeChild(ta);return ok;
+  }catch(e){return false}
+}
+function copyText(t){
+  if(navigator.clipboard&&W.isSecureContext)return navigator.clipboard.writeText(t).then(function(){return true},function(){return legacyCopy(t)});
+  return Promise.resolve(legacyCopy(t));
+}
+function download(name,text,mime){
+  try{
+    var b=new Blob([text],{type:mime||"text/plain;charset=utf-8"}),u=URL.createObjectURL(b);
+    var a=D.createElement("a");a.href=u;a.download=name;D.body.appendChild(a);a.click();a.parentNode.removeChild(a);
+    W.setTimeout(function(){URL.revokeObjectURL(u)},2000);return true;
+  }catch(e){toast("Браузер запретил сохранение файла","warn");return false}
+}
+
+var FX={cv:null,cx:null,w:1,h:1,dpr:1,t:0,ps:[],last:0,acc:0,fr:0,mx:.5,my:.5,tx:.5,ty:.5,ready:false,
+ init:function(){
+   this.cv=$("fx");if(!this.cv||!this.cv.getContext)return;
+   this.cx=this.cv.getContext("2d");if(!this.cx)return;
+   this.resize();this.seed(true);this.ready=true;
+   var self=this,rt=0;
+   W.addEventListener("resize",function(){W.clearTimeout(rt);rt=W.setTimeout(function(){self.resize();self.seed(false);syncDock()},120)});
+   W.addEventListener("orientationchange",function(){W.setTimeout(function(){self.resize();self.seed(false);syncDock()},280)});
+   W.addEventListener("pointermove",function(e){self.tx=e.clientX/Math.max(W.innerWidth,1);self.ty=e.clientY/Math.max(W.innerHeight,1)});
+   this.last=(W.performance&&W.performance.now)?W.performance.now():Date.now();
+   var step=function(now){self.frame(now);W.requestAnimationFrame(step)};
+   W.requestAnimationFrame(step);
+ },
+ resize:function(){
+   this.dpr=Math.min(W.devicePixelRatio||1,1.75);
+   var bg=$("bg"),r=bg?bg.getBoundingClientRect():null;
+   this.w=Math.max(1,Math.round(r?r.width:W.innerWidth));
+   this.h=Math.max(1,Math.round(r?r.height:W.innerHeight));
+   this.cv.width=Math.floor(this.w*this.dpr);this.cv.height=Math.floor(this.h*this.dpr);
+   this.cv.style.width=this.w+"px";this.cv.style.height=this.h+"px";
+   this.cx.setTransform(this.dpr,0,0,this.dpr,0,0);
+ },
+ seed:function(re){
+   var cap=this.w<700?110:240,n=Math.min(Math.round(S.deck.particles),cap);
+   if(re)this.ps.length=0;
+   while(this.ps.length<n)this.ps.push({x:Math.random()*this.w,y:Math.random()*this.h,r:Math.random()*1.8+.5,s:Math.random()*.5+.15,p:Math.random()*6.28,c:Math.random()});
+   if(this.ps.length>n)this.ps.length=n;
+   for(var i=0;i<this.ps.length;i++){var q=this.ps[i];if(q.x>this.w)q.x=Math.random()*this.w;if(q.y>this.h)q.y=Math.random()*this.h}
+ },
+ col:function(k,a){var h=(S.deck.hue+k+720)%360;return "hsla("+h+",100%,66%,"+a+")"},
+ frame:function(now){
+   if(D.hidden||!this.cx)return;
+   var dt=Math.min((now-this.last)/1000,.05);this.last=now;
+   this.acc+=dt;this.fr++;
+   if(this.acc>=.5){var el=$("fps");if(el)el.textContent=Math.round(this.fr/this.acc)+" fps";this.fr=0;this.acc=0}
+   var sp=S.deck.paused?0:S.deck.speed/100;
+   this.t+=dt*sp;this.mx+=(this.tx-this.mx)*.06;this.my+=(this.ty-this.my)*.06;
+   var c=this.cx,Wd=this.w,Hd=this.h,amp=S.deck.wave/100,tu=S.deck.turb/100,gl=S.deck.glow/100,i,p;
+   c.clearRect(0,0,Wd,Hd);c.globalCompositeOperation="lighter";
+   for(i=0;i<this.ps.length;i++){
+     p=this.ps[i];p.y-=p.s*sp*dt*900;p.x+=Math.sin(this.t*.6+p.p)*sp*dt*40;
+     if(p.y<-10){p.y=Hd+10;p.x=Math.random()*Wd}
+     if(p.x<-10)p.x=Wd+10;if(p.x>Wd+10)p.x=-10;
+     c.fillStyle=this.col(p.c*160-80,(.2+.35*Math.abs(Math.sin(this.t*.8+p.p)))*(.4+gl*.6));
+     c.beginPath();c.arc(p.x,p.y,p.r,0,6.283);c.fill();
+   }
+   var m=S.deck.mode,k,x;
+   if(m==="wave"||m==="spectrum"){
+     var base=Hd*(m==="wave"?.56:.42);c.lineWidth=1.6;
+     for(k=0;k<3;k++){
+       var hue=[0,-80,62][k];
+       c.beginPath();c.strokeStyle=this.col(hue,.3+gl*.22);c.shadowBlur=18*gl;c.shadowColor=this.col(hue,.7);
+       for(x=0;x<=Wd;x+=7){
+         var nx=x/Wd,bu=Math.exp(-Math.pow((nx-this.mx)*3.2,2))*(.55+this.my*.5);
+         var y=base+(k*26-26)+Math.sin(nx*7+this.t*1.1+k)*34*amp*(1+bu)+Math.sin(nx*19-this.t*1.7+k*2)*13*amp*tu+Math.sin(nx*41+this.t*2.6)*6*amp*tu;
+         if(x===0)c.moveTo(x,y);else c.lineTo(x,y);
+       }
+       c.stroke();
+     }
+     c.shadowBlur=0;
+   }
+   if(m==="spectrum"){
+     var bars=Wd<600?40:64,bw=Wd/bars;
+     for(i=0;i<bars;i++){
+       var n1=Math.abs(Math.sin(i*.31+this.t*1.4))+Math.abs(Math.sin(i*.11-this.t*.7))*.6;
+       var bh=(n1/1.6)*Hd*.24*amp+4,g=c.createLinearGradient(0,Hd-bh,0,Hd);
+       g.addColorStop(0,this.col(-80+i*2.2,.75));g.addColorStop(1,this.col(62,.06));
+       c.fillStyle=g;c.fillRect(i*bw+1.5,Hd-bh,Math.max(bw-3,1),bh);
+     }
+   }
+   if(m==="scope"){
+     var cx=Wd*.5,cy=Hd*.5,R=Math.min(Wd,Hd)*.28*(.6+amp*.5);
+     c.lineWidth=1.5;c.shadowBlur=22*gl;
+     for(k=0;k<2;k++){
+       c.beginPath();c.strokeStyle=this.col(k?62:-80,.42+gl*.2);c.shadowColor=this.col(k?62:-80,.8);
+       for(var a=0;a<=6.283;a+=.012){
+         var rr=R*(1+.16*Math.sin(a*(3+k)+this.t*1.3)*tu);
+         var px=cx+Math.cos(a*2+this.t*.35+k)*rr*(1.35+this.mx*.25);
+         var py=cy+Math.sin(a*3+this.t*.5+k)*rr*(.85+this.my*.2);
+         if(a===0)c.moveTo(px,py);else c.lineTo(px,py);
+       }
+       c.stroke();
+     }
+     c.shadowBlur=0;
+   }
+   c.globalCompositeOperation="source-over";
+ },
+ png:function(){
+   if(!this.cv)return;
+   try{
+     var o=D.createElement("canvas");o.width=this.cv.width;o.height=this.cv.height;
+     var g=o.getContext("2d");g.fillStyle="#05060f";g.fillRect(0,0,o.width,o.height);g.drawImage(this.cv,0,0);
+     var a=D.createElement("a");a.href=o.toDataURL("image/png");a.download="neon-signal.png";
+     D.body.appendChild(a);a.click();a.parentNode.removeChild(a);toast("Снимок фона сохранён в PNG","ok");
+   }catch(e){toast("Браузер запретил экспорт изображения","warn")}
+ }
+};
+function applyDeck(){
+  var d=S.deck,r=D.documentElement.style;
+  r.setProperty("--hue",d.hue);r.setProperty("--glow",(d.glow/100).toFixed(2));
+  r.setProperty("--gsz",d.grid+"px");r.setProperty("--gop",(d.gop/100).toFixed(2));
+  r.setProperty("--grain",(d.grain/100).toFixed(3));
+  r.setProperty("--scan",d.scanOn?(d.scan/100).toFixed(2):"0");
+  r.setProperty("--fs",d.fs+"px");
+  if(FX.ready)FX.seed(false);
+}
+function fmtD(k,v){
+  if(k==="hue")return v+"\u00B0";
+  if(k==="grid"||k==="fs")return v+"px";
+  if(k==="particles")return ""+v;
+  if(k==="glow"||k==="speed"||k==="wave"||k==="turb")return (v/100).toFixed(2)+(k==="speed"?"\u00D7":"");
+  return v+"%";
+}
+var SLIDERS=[["hue","Оттенок",0,360],["glow","Свечение",0,200],["particles","Частицы",0,240],["speed","Скорость",0,250],
+["wave","Амплитуда",0,200],["turb","Турбулентность",0,200],["grid","Шаг сетки",20,140],["gop","Яркость сетки",0,60],
+["grain","Зерно",0,20],["scan","Сканлинии",0,80],["fs","Кегль текста",14,20]];
+function sliderHTML(k,label,min,max,pref){
+  var id=pref+"-"+k;
+  return '<div class="ctl"><label for="'+id+'">'+label+' <b id="'+pref+'v-'+k+'">'+fmtD(k,S.deck[k])+'</b></label>'+
+   '<input type="range" id="'+id+'" min="'+min+'" max="'+max+'" value="'+S.deck[k]+'" data-i="d:'+k+'" aria-label="'+label+'"></div>';
+}
+function deckHTML(){
+  return '<div class="dsec">Палитра</div>'+sliderHTML("hue","Оттенок",0,360,"b")+
+  '<div class="pre">'+
+  '<button type="button" data-a="preset" data-v="265"><i style="background:linear-gradient(90deg,#7b5cff,#22e4ff)"></i>Спектр</button>'+
+  '<button type="button" data-a="preset" data-v="120"><i style="background:linear-gradient(90deg,#b6ff3d,#22ffa8)"></i>Хромакей</button>'+
+  '<button type="button" data-a="preset" data-v="320"><i style="background:linear-gradient(90deg,#ff2fb9,#ffb020)"></i>Магента</button></div>'+
+  sliderHTML("glow","Свечение",0,200,"b")+
+  '<div class="dsec">Сигнал</div>'+
+  '<div class="ctl"><label for="b-mode">Режим визуализации</label><div class="fd" style="height:36px"><select id="b-mode" data-i="d:mode">'+
+  '<option value="wave"'+(S.deck.mode==="wave"?" selected":"")+'>Волновой слой</option>'+
+  '<option value="spectrum"'+(S.deck.mode==="spectrum"?" selected":"")+'>Спектроанализатор</option>'+
+  '<option value="scope"'+(S.deck.mode==="scope"?" selected":"")+'>Осциллограф</option></select></div></div>'+
+  sliderHTML("particles","Частицы",0,240,"b")+sliderHTML("speed","Скорость",0,250,"b")+
+  sliderHTML("wave","Амплитуда",0,200,"b")+sliderHTML("turb","Турбулентность",0,200,"b")+
+  '<div class="dsec">Среда</div>'+sliderHTML("grid","Шаг сетки",20,140,"b")+sliderHTML("gop","Яркость сетки",0,60,"b")+
+  sliderHTML("grain","Зерно",0,20,"b")+sliderHTML("scan","Сканлинии",0,80,"b")+
+  '<button type="button" class="tg'+(S.deck.scanOn?" on":"")+'" data-a="dflag" data-v="scanOn"><span>Сканлинии</span><span class="sw"></span></button>'+
+  '<button type="button" class="tg'+(S.deck.paused?" on":"")+'" data-a="dflag" data-v="paused"><span>Пауза анимации</span><span class="sw"></span></button>'+
+  '<div class="dsec">Чтение</div>'+sliderHTML("fs","Кегль текста",14,20,"b")+
+  '<div class="drow"><button type="button" class="btn sm" data-a="dreset">'+ico("reset")+'Сброс</button>'+
+  '<button type="button" class="btn sm" data-a="drand">'+ico("dice")+'Случайно</button></div>'+
+  '<button type="button" class="btn sm pri" data-a="dpng">'+ico("down")+'Снимок фона PNG</button>';
+}
+function stripHTML(){
+  var keys=["hue","glow","speed","particles","wave","grid","fs"],s="";
+  for(var i=0;i<SLIDERS.length;i++){if(keys.indexOf(SLIDERS[i][0])<0)continue;
+    s+=sliderHTML(SLIDERS[i][0],SLIDERS[i][1],SLIDERS[i][2],SLIDERS[i][3],"s")}
+  return s;
+}
+function syncDeck(){
+  var nodes=D.querySelectorAll('[data-i^="d:"]'),i;
+  for(i=0;i<nodes.length;i++){
+    var el=nodes[i],k=el.getAttribute("data-i").slice(2),v=S.deck[k];
+    if(el.tagName==="SELECT"){if(el.value!==v)el.value=v}else if(el.value!==String(v))el.value=v;
+  }
+  for(var key in DEF){
+    if(!Object.prototype.hasOwnProperty.call(DEF,key))continue;
+    var a=$("bv-"+key),b=$("sv-"+key);
+    if(a)a.textContent=fmtD(key,S.deck[key]);
+    if(b)b.textContent=fmtD(key,S.deck[key]);
+  }
+  var tg=D.querySelectorAll('[data-a="dflag"]');
+  for(i=0;i<tg.length;i++){
+    var on=!!S.deck[tg[i].getAttribute("data-v")];
+    tg[i].className="tg"+(on?" on":"");tg[i].setAttribute("aria-pressed",on?"true":"false");
+  }
+}
+function syncDock(){
+  var d=$("deck");if(!d)return;
+  var mob=true;try{mob=W.matchMedia("(max-width:1199px)").matches}catch(e){}
+  var h=0;
+  if(mob){var r=d.getBoundingClientRect();h=Math.max(0,Math.round(W.innerHeight-r.top+12))}
+  D.documentElement.style.setProperty("--dock",h+"px");
+}
+
+var COPY=[],SEL={},KEEP=false;
+var TR={i:0,flip:false,order:[],filter:"all",q:""};
+for(var ti=0;ti<QUESTIONS.length;ti++)TR.order.push(ti);
+var PAL={open:false,i:0,res:[]};
+var SECTIONS=["all"];
+for(var si=0;si<LABS.length;si++){if(SECTIONS.indexOf(LABS[si].sec)<0)SECTIONS.push(LABS[si].sec)}
+
+function codeHTML(src){
+  var id=COPY.push(src)-1;
+  return '<div class="cw"><pre class="code">'+esc(src)+'</pre><button type="button" class="cp" data-a="copy" data-v="'+id+'">'+ico("copy")+'Копировать</button></div>';
+}
+function rowsOf(n,ti){
+  var l=labBy(n);if(!l||!l.tables[ti])return [];
+  var t=l.tables[ti],key="t"+n+"_"+ti;
+  if(!S.proto[key]||!S.proto[key].length){S.proto[key]=[];for(var i=0;i<t.rows.length;i++)S.proto[key].push(t.rows[i].slice())}
+  var src=S.proto[key];
+  for(var r=0;r<src.length;r++){while(src[r].length<t.cols.length)src[r].push("")}
+  return src;
+}
+function protoHTML(n,ti,t){
+  var rows=rowsOf(n,ti),h='<div style="margin-top:14px"><div class="row" style="margin-bottom:6px"><b style="font-size:.8rem;color:var(--a3)">'+esc(t.cap)+'</b>'+
+   '<button type="button" class="btn sm gh" style="margin-left:auto" data-a="padd" data-v="'+n+':'+ti+'">'+ico("plus")+'Строка</button></div>'+
+   '<div class="tsc"><table class="pt"><thead><tr>';
+  for(var c=0;c<t.cols.length;c++)h+='<th>'+esc(t.cols[c])+'</th>';
+  h+='<th style="width:38px"></th></tr></thead><tbody>';
+  for(var r=0;r<rows.length;r++){
+    h+='<tr>';
+    for(var c2=0;c2<t.cols.length;c2++)
+      h+='<td><input value="'+esc(rows[r][c2])+'" placeholder="—" data-i="p:'+n+':'+ti+':'+r+':'+c2+'" aria-label="'+esc(t.cols[c2])+', строка '+(r+1)+'"></td>';
+    h+='<td><button type="button" class="rd" data-a="pdel" data-v="'+n+':'+ti+':'+r+'" aria-label="Удалить строку '+(r+1)+'">'+ico("trash")+'</button></td></tr>';
+  }
+  return h+'</tbody></table></div></div>';
+}
+function paintProto(n){var b=$("protoTables"),l=labBy(n);if(!b||!l)return;
+  var h="";for(var i=0;i<l.tables.length;i++)h+=protoHTML(n,i,l.tables[i]);b.innerHTML=h}
+
+function vTitle(){
+  var stats=[["9","лабораторных работ","flask"],["36","часов практикума","clock"],["50","контрольных вопросов","target"],["10","теоретических разделов","book"],["18","источников","ext"]];
+  var tech=["S3 / MinIO","PostgreSQL","FFmpeg","GStreamer","OpenCV","Kdenlive","Godot","Web Audio"];
+  var h='<section><div data-rv><div class="org">'+esc(META.org)+'<br><b>'+esc(META.uni)+'</b><br>'+esc(META.dep)+'</div>'+
+   '<div class="tags" style="margin-top:16px"><span class="pill">Авторская разработка</span><span class="pill c">2026</span><span class="pill m">Часть 2</span></div>'+
+   '<h1 class="htitle"><span class="l1">ОСНОВЫ УПРАВЛЕНИЯ</span><span class="l2">МУЛЬТИМЕДИЙНЫМИ ДАННЫМИ</span></h1>'+
+   '<p class="hsub">'+esc(META.sub)+'</p><p class="hpart">'+esc(META.part)+'</p></div>'+
+   '<div data-rv><div class="auth"><span class="av">ГА</span><span><small>Автор методических указаний</small><b>'+esc(META.author)+'</b></span></div>'+
+   '<p class="aud">'+esc(META.aud)+'</p><div class="tags">';
+  for(var i=0;i<tech.length;i++)h+='<span class="pill '+TONE[i%4]+'">'+tech[i]+'</span>';
+  h+='</div><div class="cta"><button type="button" class="btn pri" data-a="go" data-v="#/labs">'+ico("flask")+'Открыть практикум</button>'+
+   '<button type="button" class="btn" data-a="go" data-v="#/theory">'+ico("book")+'Теоретические основы</button>'+
+   '<button type="button" class="btn gh" data-a="print">'+ico("down")+'Сформировать PDF</button></div></div>'+
+   '<div class="stats" data-rv>';
+  for(i=0;i<stats.length;i++)h+='<div class="stat"><b>'+stats[i][0]+'</b><span>'+stats[i][1]+'</span><i>'+ico(stats[i][2])+'</i></div>';
+  h+='</div></section><section class="card blk" data-rv><h2><span class="ico">'+ico("info")+'</span>Библиографическое описание и аннотация</h2>'+
+   '<p class="prose mono" style="font-size:.8rem;color:var(--mu)">'+esc(META.bib)+'</p><div class="prose">';
+  for(i=0;i<META.ann.length;i++)h+='<p>'+esc(META.ann[i])+'</p>';
+  h+='</div><div class="note">'+ico("info")+'<div>Прогресс выполнения, заполненные протоколы и настройки оформления сохраняются в браузере. Кнопка <b>PDF</b> формирует печатную версию полного документа с текущими значениями протоколов.</div></div></section>'+
+   '<section data-rv style="margin-top:24px"><div class="ey">Оглавление</div><h2 class="st">Структура документа</h2>'+
+   '<p class="sl">Теоретический раздел, требования к выполнению, девять лабораторных работ, сводные контрольные вопросы и источники.</p><div class="toc">'+
+   '<button type="button" class="ti" data-a="go" data-v="#/theory"><span class="tn">01</span><span><span class="tt">Теоретические основы</span><span class="ts">10 подразделов · хранение, обработка, применение</span></span></button>'+
+   '<button type="button" class="ti" data-a="go" data-v="#/req"><span class="tn">02</span><span><span class="tt">Выполнение лабораторных работ</span><span class="ts">общие требования · отчёт · репозиторий</span></span></button>';
+  for(i=0;i<LABS.length;i++){var l=LABS[i];
+    h+='<button type="button" class="ti" data-a="go" data-v="#/lab/'+l.n+'"><span class="tn">'+pad2(l.n+2)+'</span><span><span class="tt">ЛР № '+l.n+'. '+esc(l.title)+'</span><span class="ts">'+l.h+' ч · '+esc(l.sec)+'</span></span></button>'}
+  h+='<button type="button" class="ti" data-a="go" data-v="#/questions"><span class="tn">12</span><span><span class="tt">Контрольные вопросы</span><span class="ts">50 вопросов · тренажёр</span></span></button>'+
+   '<button type="button" class="ti" data-a="go" data-v="#/sources"><span class="tn">13</span><span><span class="tt">Литература и источники</span><span class="ts">18 позиций</span></span></button></div></section>';
+  return h;
+}
+function thId(id){return "th-"+id.replace(".","-")}
+function vTheory(){
+  var h='<div class="ey">Раздел 1</div><h1 class="st">Теоретические основы хранения, программной обработки и применения мультимедийных данных</h1>'+
+   '<p class="sl">Материал обеспечивает интерпретацию результатов всех девяти лабораторных работ: от архитектуры хранилища до лицензионных критериев сравнения инструментов.</p><div class="det"><aside class="side"><div class="sh">Подразделы</div>';
+  for(var i=0;i<THEORY.length;i++)h+='<a href="#/theory/'+THEORY[i].id+'" data-a="jump" data-v="'+thId(THEORY[i].id)+'" data-spy="'+thId(THEORY[i].id)+'">'+THEORY[i].id+'. '+esc(THEORY[i].t)+'</a>';
+  h+='</aside><div class="dmain">';
+  for(i=0;i<THEORY.length;i++){var t=THEORY[i];
+    h+='<section class="card ths" id="'+thId(t.id)+'" data-rv><h2><span class="num">'+t.id+'</span>'+esc(t.t)+'</h2><div class="prose">';
+    for(var j=0;j<t.p.length;j++)h+='<p>'+esc(t.p[j])+'</p>';
+    h+='</div>';
+    if(t.note)h+='<div class="note">'+ico("info")+'<div>'+esc(t.note)+'</div></div>';
+    h+='<div style="margin-top:14px"><button type="button" class="btn sm gh" data-a="go" data-v="#/questions">'+ico("target")+'Проверить себя по разделу</button></div></section>';
+  }
+  h+='<div class="pager"><button type="button" class="btn" data-a="go" data-v="#/title">'+ico("left")+'Титул</button>'+
+   '<button type="button" class="btn pri" data-a="go" data-v="#/req">Требования к работам'+ico("right")+'</button></div></div></div>';
+  return h;
+}
+function vReq(){
+  var h='<div class="ey">Раздел 2</div><h1 class="st">Выполнение лабораторных работ</h1>'+
+  '<p class="sl">Общие требования, состав отчёта и требования к программным результатам. Трудоемкость практикума — 36 часов.</p>'+
+  '<section class="card blk" data-rv><h2><span class="ico">'+ico("info")+'</span>2.1. Общие требования</h2><div class="prose"><p>'+esc(REQ.intro)+'</p></div>'+
+  '<div class="tsc"><table class="pt"><thead><tr><th>№ ЛР</th><th>Тема занятия по рабочей программе</th><th>Тема лабораторной работы</th><th>Часы</th><th>Прогресс</th></tr></thead><tbody>';
+  for(var i=0;i<LABS.length;i++){var l=LABS[i];
+    h+='<tr><td class="mono" style="color:var(--a2)">'+l.n+'</td><td>'+esc(l.topic)+' <span class="pill">'+esc(l.sec)+'</span></td>'+
+    '<td><a href="#/lab/'+l.n+'" data-a="go" data-v="#/lab/'+l.n+'" style="color:var(--a2)">'+esc(l.title)+'</a></td><td class="mono">'+l.h+'</td>'+
+    '<td style="min-width:110px"><div class="bar"><i data-bar="'+l.n+'" style="width:'+pctOf(l)+'%"></i></div></td></tr>'}
+  h+='<tr><td></td><td></td><td><b>Итого</b></td><td class="mono"><b>'+TOTAL_HOURS+'</b></td><td></td></tr></tbody></table></div>'+
+  '<div class="note">'+ico("info")+'<div>'+esc(REQ.note)+'</div></div><div class="prose">';
+  for(i=0;i<REQ.paras.length;i++)h+='<p>'+esc(REQ.paras[i])+'</p>';
+  h+='</div></section><section class="card blk" data-rv><h2><span class="ico">'+ico("list")+'</span>2.2. Содержание отчета</h2>'+
+  '<div class="prose"><p>'+esc(REQ.rlead)+'</p></div><ul class="prose" style="padding-left:18px">';
+  for(i=0;i<REQ.rlist.length;i++)h+='<li style="margin-bottom:6px">'+esc(REQ.rlist[i])+'</li>';
+  h+='</ul><div class="prose"><p>'+esc(REQ.rtail)+'</p></div></section>'+
+  '<section class="card blk" data-rv><h2><span class="ico">'+ico("app")+'</span>2.3. Требования к программным результатам и репозиторию</h2>'+
+  '<div class="prose"><p>'+esc(REQ.plead)+'</p></div>'+codeHTML(REQ.repo)+'<div class="prose"><p>'+esc(REQ.ptail)+'</p></div>'+
+  '<div class="pager"><button type="button" class="btn" data-a="go" data-v="#/theory">'+ico("left")+'Теория</button>'+
+  '<button type="button" class="btn pri" data-a="go" data-v="#/labs">Перейти к практикуму'+ico("right")+'</button></div></section>';
+  return h;
+}
+function filtered(){
+  var f=S.filter,out=[],i;
+  for(i=0;i<LABS.length;i++){
+    var l=LABS[i];
+    if(f.sec!=="all"&&l.sec!==f.sec)continue;
+    if(f.q){var q=f.q.toLowerCase();
+      if((l.title+" "+l.topic+" "+l.tags.join(" ")+" "+l.goal).toLowerCase().indexOf(q)<0)continue}
+    out.push(l);
+  }
+  if(f.sort==="hours")out.sort(function(a,b){return b.h-a.h||a.n-b.n});
+  else if(f.sort==="progress")out.sort(function(a,b){return pctOf(b)-pctOf(a)||a.n-b.n});
+  else if(f.sort==="plan")out.sort(function(a,b){return S.plan.indexOf(a.n)-S.plan.indexOf(b.n)});
+  else out.sort(function(a,b){return a.n-b.n});
+  return out;
+}
+function selCount(){var c=0;for(var k in SEL){if(SEL[k])c++}return c}
+function planHTML(){
+  var h="";
+  for(var i=0;i<S.plan.length;i++){var n=S.plan[i];
+    h+='<div class="pi" draggable="true" data-plan="'+n+'"><b>'+(i+1)+'</b><span>ЛР '+n+'</span>'+
+    '<button type="button" data-a="planup" data-v="'+n+'" aria-label="ЛР '+n+' выше">▲</button>'+
+    '<button type="button" data-a="plandown" data-v="'+n+'" aria-label="ЛР '+n+' ниже">▼</button></div>'}
+  return h;
+}
+function savedHTML(){
+  if(!S.views.length)return "";
+  var h='<div class="chips" style="margin-bottom:14px">';
+  for(var i=0;i<S.views.length;i++)h+='<button type="button" class="chip" data-a="viewapply" data-v="'+i+'">'+esc(S.views[i].name)+'<span class="x" data-a="viewdel" data-v="'+i+'">✕</span></button>';
+  return h+'</div>';
+}
+function labsHTML(){
+  var arr=filtered(),ns=selCount(),h="";
+  if(ns)h+='<div class="bulk"><b>Выбрано: '+ns+'</b><button type="button" class="btn sm" data-a="bulkdone">'+ico("check")+'Отметить выполненными</button>'+
+   '<button type="button" class="btn sm" data-a="bulkreset">'+ico("reset")+'Сбросить шаги</button>'+
+   '<button type="button" class="btn sm gh" data-a="bulkclear">Снять выделение</button></div>';
+  h+='<div class="labs'+(S.filter.view==="list"?" list":"")+'">';
+  if(!arr.length)h+='<div class="empty">Ничего не найдено.<br><br><button type="button" class="btn sm" data-a="clearf">'+ico("reset")+'Сбросить фильтры</button></div>';
+  for(var i=0;i<arr.length;i++){
+    var l=arr[i],pc=pctOf(l),sel=!!SEL[l.n];
+    h+='<article class="card lc'+(sel?" sel":"")+'" data-rv data-a="go" data-v="#/lab/'+l.n+'">'+
+    '<div class="ltop"><span class="lnum">'+l.n+'</span><div style="flex:1;min-width:0"><h3>'+esc(l.title)+'</h3><div class="ltopic">'+esc(l.topic)+'</div></div>'+
+    '<button type="button" class="mc'+(sel?" on":"")+'" data-a="sel" data-v="'+l.n+'" aria-pressed="'+sel+'" aria-label="Выбрать работу '+l.n+'">'+ico("check")+'</button></div>'+
+    '<div style="display:flex;gap:6px;flex-wrap:wrap">';
+    for(var j=0;j<l.tags.length&&j<4;j++)h+='<span class="pill '+TONE[j%4]+'">'+esc(l.tags[j])+'</span>';
+    h+='</div><div class="bar"><i data-bar="'+l.n+'" style="width:'+pc+'%"></i></div><div class="lmeta">'+
+    '<span class="pill">'+esc(l.sec)+'</span><span class="pill c">'+l.h+' ч</span>'+
+    (pc===100?'<span class="pill k">'+ico("check")+'завершена</span>':'<span class="mono" style="font-size:.72rem;color:var(--dim)" data-pct="'+l.n+'">'+pc+'%</span>')+
+    '<button type="button" class="btn sm pri" style="margin-left:auto" data-a="go" data-v="#/lab/'+l.n+'">'+ico("right")+'Открыть</button>'+
+    '<button type="button" class="btn sm gh" data-a="drawer" data-v="'+l.n+'">Быстрый просмотр</button></div></article>';
+  }
+  return h+'</div>';
+}
+function paintLabs(){
+  var b=$("labsResults");if(!b)return;
+  b.innerHTML=labsHTML();
+  var nodes=b.querySelectorAll("[data-rv]");for(var i=0;i<nodes.length;i++)nodes[i].classList.add("in");
+  var ch=D.querySelectorAll('[data-a="sec"]');
+  for(i=0;i<ch.length;i++)ch[i].className="chip"+(ch[i].getAttribute("data-v")===S.filter.sec?" on":"");
+  progress();
+}
+function vLabs(){
+  var h='<div class="ey">Практикум · 36 часов</div><h1 class="st">Лабораторные работы</h1>'+
+  '<p class="sl">Девять работ: от развертывания S3-хранилища до прикладных мультимедийных приложений. Отмечайте шаги — прогресс сохраняется локально.</p>'+
+  '<div class="g3" style="margin-bottom:20px" data-rv><div class="card" style="padding:18px"><div style="display:flex;align-items:center;gap:16px">'+
+  '<svg viewBox="0 0 80 80" style="width:78px;height:78px;transform:rotate(-90deg);flex:0 0 auto" aria-hidden="true">'+
+  '<circle cx="40" cy="40" r="33" fill="none" stroke="var(--s3)" stroke-width="8"/>'+
+  '<circle id="bigRing" cx="40" cy="40" r="33" fill="none" stroke="url(#gg)" stroke-width="8" stroke-linecap="round" stroke-dasharray="207" stroke-dashoffset="207"/></svg>'+
+  '<div><b class="mono" id="bigPct" style="font-size:1.7rem;color:var(--a2)">0%</b><div id="bigSteps" style="font-size:.74rem;color:var(--mu)"></div>'+
+  '<div id="bigHours" style="font-size:.74rem;color:var(--dim)"></div></div></div></div>'+
+  '<div class="card" style="padding:18px"><div style="font-size:.7rem;color:var(--dim);letter-spacing:.13em;text-transform:uppercase;margin-bottom:10px">Мой порядок изучения</div>'+
+  '<div class="plan" id="plan">'+planHTML()+'</div></div>'+
+  '<div class="card" style="padding:18px"><div style="font-size:.7rem;color:var(--dim);letter-spacing:.13em;text-transform:uppercase;margin-bottom:10px">Данные практикума</div>'+
+  '<div style="display:flex;flex-direction:column;gap:8px">'+
+  '<button type="button" class="btn sm" data-a="export">'+ico("down")+'Экспорт прогресса</button>'+
+  '<button type="button" class="btn sm" data-a="import">'+ico("plus")+'Импорт из файла</button>'+
+  '<button type="button" class="btn sm dg" data-a="resetall">'+ico("reset")+'Сбросить весь прогресс</button></div></div></div>'+
+  '<div class="tb" data-rv><div class="fd gr">'+ico("search")+'<input id="labq" placeholder="Поиск по названию, теме, тегам…" value="'+esc(S.filter.q)+'" data-i="q" aria-label="Поиск работ"></div><div class="chips">';
+  for(var i=0;i<SECTIONS.length;i++)h+='<button type="button" class="chip'+(S.filter.sec===SECTIONS[i]?" on":"")+'" data-a="sec" data-v="'+esc(SECTIONS[i])+'">'+(SECTIONS[i]==="all"?"Все разделы":esc(SECTIONS[i]))+'</button>';
+  h+='</div><div class="fd"><select data-i="sort" aria-label="Сортировка">'+
+  '<option value="num"'+(S.filter.sort==="num"?" selected":"")+'>По номеру</option>'+
+  '<option value="hours"'+(S.filter.sort==="hours"?" selected":"")+'>По трудоемкости</option>'+
+  '<option value="progress"'+(S.filter.sort==="progress"?" selected":"")+'>По прогрессу</option>'+
+  '<option value="plan"'+(S.filter.sort==="plan"?" selected":"")+'>По моему плану</option></select></div>'+
+  '<button type="button" class="ib" data-a="viewtoggle" aria-label="Переключить вид">'+ico(S.filter.view==="grid"?"list":"grid")+'</button>'+
+  '<button type="button" class="ib" data-a="saveview">'+ico("plus")+'Сохранить вид</button></div>'+
+  '<div id="savedViews">'+savedHTML()+'</div>'+
+  '<div id="saveRow" class="tb" style="display:none"><div class="fd gr"><input id="viewName" placeholder="Название сохранённого вида" data-i="viewname" aria-label="Название вида"></div>'+
+  '<button type="button" class="btn sm pri" data-a="saveviewok">Сохранить</button></div>'+
+  '<div id="labsResults">'+labsHTML()+'</div>';
+  return h;
+}
+function vLab(n){
+  var l=labBy(n)||LABS[0],checks=S.steps[l.n]||[],si=0,i;
+  var nav=[["goal","Цель работы"],["th","Теоретические сведения"],["soft","Программное обеспечение"],["steps","Порядок выполнения"],
+  ["proto","Протокол измерений"],["report","Содержание отчета"],["q","Контрольные вопросы"]];
+  var h='<div class="det"><aside class="side"><div class="sh">ЛР № '+l.n+'</div>';
+  for(i=0;i<nav.length;i++)h+='<a href="#/lab/'+l.n+'" data-a="jump" data-v="b-'+nav[i][0]+'" data-spy="b-'+nav[i][0]+'">'+nav[i][1]+'</a>';
+  h+='<a href="#/labs" data-a="go" data-v="#/labs" style="color:var(--a3);margin-top:8px">← Все работы</a></aside><div class="dmain">'+
+  '<section class="card lhero" data-rv><div class="row"><span class="pill">'+esc(l.sec)+'</span><span class="pill c">'+l.h+' ч</span><span class="pill m">Работа № '+l.n+'</span>'+
+  '<span class="pill k" id="doneBadge" style="'+(pctOf(l)===100?"":"display:none")+'">'+ico("check")+'завершена</span></div>'+
+  '<h1>'+esc(l.title)+'</h1><p style="color:var(--mu);font-size:.86rem;margin-bottom:14px">'+esc(l.topic)+'</p>'+
+  '<div class="bar" style="margin-bottom:12px"><i data-bar="'+l.n+'" style="width:'+pctOf(l)+'%"></i></div><div class="row">'+
+  '<button type="button" class="btn sm pri" data-a="laball" data-v="'+l.n+'">'+ico("check")+'Отметить все шаги</button>'+
+  '<button type="button" class="btn sm" data-a="labnone" data-v="'+l.n+'">'+ico("reset")+'Сбросить шаги</button>'+
+  '<button type="button" class="btn sm gh" data-a="labmd" data-v="'+l.n+'">'+ico("down")+'Скачать .md</button>'+
+  '<button type="button" class="btn sm gh" data-a="print">'+ico("down")+'PDF</button></div></section>'+
+  '<section class="card blk" id="b-goal" data-rv><h2><span class="ico">'+ico("target")+'</span>Цель работы</h2><div class="prose"><p>'+esc(l.goal)+'</p></div></section>'+
+  '<section class="card blk" id="b-th" data-rv><h2><span class="ico">'+ico("book")+'</span>Теоретические сведения</h2><div class="prose">';
+  for(i=0;i<l.th.length;i++)h+='<p>'+esc(l.th[i])+'</p>';
+  h+='</div><button type="button" class="btn sm gh" data-a="go" data-v="#/theory">'+ico("right")+'Открыть полный теоретический раздел</button></section>'+
+  '<section class="card blk" id="b-soft" data-rv><h2><span class="ico">'+ico("app")+'</span>Используемое программное обеспечение</h2><div class="prose"><p>'+esc(l.soft)+'</p></div><div class="row" style="margin-top:6px">';
+  for(i=0;i<l.tags.length;i++)h+='<span class="pill '+TONE[i%4]+'">'+esc(l.tags[i])+'</span>';
+  h+='</div></section><section class="card blk" id="b-steps" data-rv><h2><span class="ico">'+ico("list")+'</span>Порядок выполнения работы</h2>';
+  for(i=0;i<l.steps.length;i++){
+    var s=l.steps[i];
+    if(s.stage){h+='<div class="stage">'+esc(s.stage)+'</div>';continue}
+    var idx=si++;
+    h+='<div class="step'+(checks[idx]?" done":"")+'"><button type="button" class="sbox'+(checks[idx]?" on":"")+'" data-a="step" data-v="'+l.n+':'+idx+'" aria-pressed="'+(checks[idx]?"true":"false")+'" aria-label="Шаг '+(idx+1)+'">'+ico("check")+'</button>'+
+    '<span class="sn">'+pad2(idx+1)+'</span><div style="flex:1;min-width:0"><div class="stx">'+esc(s.t)+'</div>'+(s.code?codeHTML(s.code):"")+'</div></div>';
+  }
+  if(l.extra)h+='<div class="note" style="margin-top:16px">'+ico("info")+'<div><b>'+esc(l.extra.t)+'.</b> '+esc(l.extra.p)+'</div></div>';
+  h+='</section><section class="card blk" id="b-proto" data-rv><h2><span class="ico">'+ico("chart")+'</span>Протокол измерений</h2>'+
+  '<p style="font-size:.82rem;color:var(--mu)">Заполняйте таблицу по ходу эксперимента — значения сохраняются в браузере и попадают в печатную версию документа. Таблица прокручивается по горизонтали.</p>'+
+  '<div id="protoTables">';
+  for(i=0;i<l.tables.length;i++)h+=protoHTML(l.n,i,l.tables[i]);
+  h+='</div><div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-a="pcsv" data-v="'+l.n+'">'+ico("down")+'Экспорт CSV</button>'+
+  '<button type="button" class="btn sm dg" data-a="pclear" data-v="'+l.n+'">'+ico("trash")+'Очистить протокол</button>'+
+  '<button type="button" class="btn sm gh" data-a="go" data-v="#/tools">'+ico("flask")+'Калькуляторы стенда</button></div></section>'+
+  '<section class="card blk" id="b-report" data-rv><h2><span class="ico">'+ico("info")+'</span>Содержание отчета</h2><div class="prose"><p>'+esc(l.report)+'</p></div></section>'+
+  '<section class="card blk" id="b-q" data-rv><h2><span class="ico">'+ico("target")+'</span>Контрольные вопросы</h2><div class="ql">';
+  for(i=0;i<l.q.length;i++){var k="l"+l.n+"q"+i,on=!!S.known[k];
+    h+='<div class="qi'+(on?" known":"")+'"><span class="qn">'+(i+1)+'</span><span>'+esc(l.q[i])+'</span>'+
+    '<button type="button" class="btn sm gh qm" data-a="known" data-v="'+k+'">'+(on?"изучен":"отметить")+'</button></div>'}
+  h+='</div></section><div class="pager">';
+  var prev=labBy(l.n-1),next=labBy(l.n+1);
+  h+=prev?'<button type="button" class="btn" data-a="go" data-v="#/lab/'+prev.n+'">'+ico("left")+'ЛР № '+prev.n+'</button>':'<button type="button" class="btn" data-a="go" data-v="#/labs">'+ico("left")+'Все работы</button>';
+  h+=next?'<button type="button" class="btn pri" data-a="go" data-v="#/lab/'+next.n+'">ЛР № '+next.n+ico("right")+'</button>':'<button type="button" class="btn pri" data-a="go" data-v="#/questions">Контрольные вопросы'+ico("right")+'</button>';
+  return h+'</div></div></div>';
+}
+function curQ(){return TR.order[TR.i%TR.order.length]%QUESTIONS.length}
+function knownCount(){var c=0;for(var i=0;i<QUESTIONS.length;i++){if(S.known["g"+i])c++}return c}
+function qListHTML(){
+  var h="",n=0;
+  for(var i=0;i<QUESTIONS.length;i++){
+    if(TR.filter==="known"&&!S.known["g"+i])continue;
+    if(TR.filter==="todo"&&S.known["g"+i])continue;
+    if(TR.q&&QUESTIONS[i][0].toLowerCase().indexOf(TR.q.toLowerCase())<0)continue;
+    n++;
+    h+='<div class="qi'+(S.known["g"+i]?" known":"")+'"><span class="qn">'+(i+1)+'</span><span style="flex:1;min-width:0">'+esc(QUESTIONS[i][0])+
+    '<br><a href="#/theory/'+QUESTIONS[i][1]+'" data-a="go" data-v="#/theory/'+QUESTIONS[i][1]+'" style="font-size:.7rem;color:var(--a2)">опора: подраздел '+QUESTIONS[i][1]+'</a></span>'+
+    '<button type="button" class="btn sm gh qm" data-a="known" data-v="g'+i+'">'+(S.known["g"+i]?"изучен":"отметить")+'</button></div>';
+  }
+  return n?h:'<div class="empty">По заданному условию вопросов нет.</div>';
+}
+function paintQs(){
+  var b=$("qResults");if(b)b.innerHTML=qListHTML();
+  var ch=D.querySelectorAll('[data-a="qf"]');
+  for(var i=0;i<ch.length;i++)ch[i].className="chip"+(ch[i].getAttribute("data-v")===TR.filter?" on":"");
+  var kc=knownCount(),p=$("knownPill"),bar=$("knownBar");
+  if(p)p.textContent="Изучено "+kc+" / 50";
+  if(bar)bar.style.width=kc/50*100+"%";
+}
+function paintCard(){
+  var idx=curQ(),q=QUESTIONS[idx],th=null,i;
+  for(i=0;i<THEORY.length;i++){if(THEORY[i].id===q[1])th=THEORY[i]}
+  if(!th)th=THEORY[0];
+  var f=$("flash");if(!f)return;
+  f.className="flash"+(TR.flip?" flip":"");
+  var fr=f.querySelector(".face.fr"),bk=f.querySelector(".face.bk");
+  if(fr)fr.innerHTML='<small>Вопрос № '+(idx+1)+' · раздел '+q[1]+'</small><div class="qb">'+esc(q[0])+'</div><small style="color:var(--dim)">нажмите на карточку, чтобы увидеть опору</small>';
+  if(bk)bk.innerHTML='<small>Опорный подраздел '+q[1]+' — '+esc(th.t)+'</small><p>'+esc(th.p[0])+'</p>'+
+   '<button type="button" class="btn sm" style="align-self:flex-start" data-a="go" data-v="#/theory/'+q[1]+'">'+ico("book")+'Открыть подраздел</button>';
+  var cp=$("cardPill");if(cp)cp.textContent="Карточка "+(TR.i%QUESTIONS.length+1)+" / 50";
+}
+function vQuestions(){
+  var kc=knownCount();
+  return '<div class="ey">Раздел 12</div><h1 class="st">Контрольные вопросы</h1>'+
+  '<p class="sl">50 вопросов к защите практикума. Тренажёр: вспомните ответ, переверните карточку и сверьтесь с опорным подразделом теории. Клавиши: пробел — переворот, стрелки — навигация, K — «знаю».</p>'+
+  '<section class="card tr" data-rv><div class="row" style="justify-content:center;margin-bottom:6px">'+
+  '<span class="pill c" id="knownPill">Изучено '+kc+' / 50</span><span class="pill m" id="cardPill">Карточка '+(TR.i%QUESTIONS.length+1)+' / 50</span></div>'+
+  '<div class="bar" style="max-width:420px;margin:10px auto"><i id="knownBar" style="width:'+(kc/50*100)+'%"></i></div>'+
+  '<div class="flash" id="flash" tabindex="0" role="button" aria-label="Перевернуть карточку" data-a="qflip"><div class="fin">'+
+  '<div class="face fr"></div><div class="face bk"></div></div></div>'+
+  '<div class="trc"><button type="button" class="btn sm" data-a="qprev">'+ico("left")+'Назад</button>'+
+  '<button type="button" class="btn sm" data-a="qflip">'+ico("reset")+'Перевернуть</button>'+
+  '<button type="button" class="btn sm pri" data-a="qknown">'+ico("check")+'Знаю</button>'+
+  '<button type="button" class="btn sm" data-a="qnext">Далее'+ico("right")+'</button>'+
+  '<button type="button" class="btn sm gh" data-a="qshuffle">'+ico("dice")+'Перемешать</button></div></section>'+
+  '<div class="tb" data-rv><div class="fd gr">'+ico("search")+'<input id="qq" placeholder="Поиск по формулировке вопроса…" value="'+esc(TR.q)+'" data-i="qq" aria-label="Поиск вопросов"></div>'+
+  '<div class="chips"><button type="button" class="chip'+(TR.filter==="all"?" on":"")+'" data-a="qf" data-v="all">Все</button>'+
+  '<button type="button" class="chip'+(TR.filter==="todo"?" on":"")+'" data-a="qf" data-v="todo">К повторению</button>'+
+  '<button type="button" class="chip'+(TR.filter==="known"?" on":"")+'" data-a="qf" data-v="known">Изученные</button></div>'+
+  '<button type="button" class="btn sm dg" data-a="qreset">'+ico("reset")+'Сбросить отметки</button></div>'+
+  '<div class="card blk" data-rv><div class="ql" id="qResults">'+qListHTML()+'</div></div>';
+}
+function nIn(id,v,mn,mx,st){return '<input type="number" id="'+id+'" value="'+v+'" min="'+mn+'" max="'+mx+'" step="'+(st||1)+'" data-i="c:'+id+'" aria-label="'+id+'">'}
+function rIn(id,v,mn,mx,st,lb){return '<input type="range" min="'+mn+'" max="'+mx+'"'+(st?' step="'+st+'"':"")+' value="'+v+'" data-i="l:'+id+'" aria-label="'+lb+'">'}
+function crow(lb,id,v,mn,mx,st,rmn,rmx,rst){
+  return '<div class="cr"><label for="'+id+'">'+lb+'</label>'+nIn(id,v,mn,mx,st)+rIn(id,v,rmn,rmx,rst,lb)+'</div>';
+}
+function vTools(){
+  return '<div class="ey">Инженерный стенд</div><h1 class="st">Калькуляторы и визуальная панель</h1>'+
+  '<p class="sl">Расчёты, которые требуются в отчётах: объём несжатых данных, битрейт PCM, коэффициент сжатия, время передачи, ёмкость хранилища и лестница адаптивных профилей. Панель NEON DECK управляет оформлением приложения в реальном времени.</p>'+
+  '<div class="g2">'+
+  '<section class="card calc" data-rv><h3>Объём несжатого растра</h3><div class="hint">V = W · H · b / 8</div>'+
+  crow("Ширина, px","r-w",1920,1,16384,1,16,7680,0)+crow("Высота, px","r-h",1080,1,16384,1,16,4320,0)+crow("Глубина, бит/px","r-b",24,1,64,1,1,48,0)+
+  '<div class="out" id="o-r"></div><div class="spark" id="s-r"></div></section>'+
+  '<section class="card calc" data-rv><h3>Битрейт и объём PCM</h3><div class="hint">R = f_s · n · C</div>'+
+  crow("Частота, Гц","p-f",48000,8000,192000,1000,8000,192000,1000)+crow("Разрядность, бит","p-n",16,4,32,1,4,32,0)+
+  crow("Каналы","p-c",2,1,8,1,1,8,0)+crow("Длительность, с","p-t",30,1,3600,1,1,600,0)+
+  '<div class="out" id="o-p"></div></section>'+
+  '<section class="card calc" data-rv><h3>Коэффициент сжатия</h3><div class="hint">K = V_исх / V_сж · S = (1 − V_сж/V_исх) · 100%</div>'+
+  crow("Исходный, КБ","k-a",6075,1,10000000,1,1,20000,0)+crow("Сжатый, КБ","k-b",420,1,10000000,1,1,20000,0)+
+  '<div class="out" id="o-k"></div><div class="spark" id="s-k"></div></section>'+
+  '<section class="card calc" data-rv><h3>Время передачи</h3><div class="hint">t = 8 · V / R · запас канала +20%</div>'+
+  crow("Размер, МБ","t-v",42,1,100000,1,1,4000,0)+crow("Канал, Мбит/с","t-r",50,1,10000,1,1,1000,0)+
+  '<div class="out" id="o-t"></div></section>'+
+  '<section class="card calc" data-rv><h3>Ёмкость S3-хранилища</h3><div class="hint">объекты × размер × версии × избыточность</div>'+
+  crow("Объектов","s-n",1200,1,1000000,10,1,20000,10)+crow("Средний размер, МБ","s-s",48,1,10000,1,1,2000,0)+
+  crow("Версий на объект","s-v",2,1,20,1,1,10,0)+crow("Избыточность","s-r",1.5,1,4,.1,1,4,.1)+
+  '<div class="out" id="o-s"></div></section>'+
+  '<section class="card calc" data-rv><h3>Лестница адаптивных профилей</h3><div class="hint">несжатый поток и профили с запасом канала 20%</div>'+
+  crow("Ширина, px","l-w",1920,320,7680,10,320,3840,10)+crow("Высота, px","l-h",1080,240,4320,10,240,2160,10)+
+  crow("Кадров/с","l-f",30,10,120,1,10,120,0)+crow("Битрейт, Мбит/с","l-b",8,.2,80,.1,.2,60,.1)+
+  '<div class="out" id="o-l"></div><div class="tsc" style="margin-top:12px"><table class="pt" id="ladder"></table></div></section>'+
+  '</div><section class="card blk" data-rv style="margin-top:20px"><h2><span class="ico">'+ico("info")+'</span>Как пользоваться стендом</h2><div class="prose">'+
+  '<p>Все расчёты выполняются мгновенно при изменении любого поля. Значения по умолчанию соответствуют примерам из теоретического раздела: изображение 1920×1080 с 24-битным цветом, стереосигнал 48 кГц/16 бит, канал 50 Мбит/с.</p>'+
+  '<p>Панель <b>NEON DECK</b> содержит live-регуляторы оттенка, свечения, плотности частиц, скорости, амплитуды, турбулентности, сетки, зерна, сканлиний, режима визуализации и кегля текста, а также пресеты, сброс, случайный подбор и экспорт снимка фона в PNG. На узких экранах основные регуляторы вынесены в нижнюю полосу, полный набор открывается кнопкой со стрелкой.</p></div>'+
+  '<div class="row"><button type="button" class="btn sm" data-a="drand">'+ico("dice")+'Случайное оформление</button>'+
+  '<button type="button" class="btn sm" data-a="dreset">'+ico("reset")+'Вернуть оформление</button>'+
+  '<button type="button" class="btn sm pri" data-a="dpng">'+ico("down")+'Снимок фона PNG</button></div></section>';
+}
+function fmtB(b){
+  if(b>=1073741824)return (b/1073741824).toFixed(2)+" ГиБ";
+  if(b>=1048576)return (b/1048576).toFixed(2)+" МиБ";
+  if(b>=1024)return (b/1024).toFixed(1)+" КиБ";
+  return Math.round(b)+" Б";
+}
+function oi(v,l,c){return '<div class="oi'+(c?" "+c:"")+'"><b>'+v+'</b><span>'+l+'</span></div>'}
+function gv(id){var e=$(id);if(!e)return 0;var v=parseFloat(e.value);return isFinite(v)?v:0}
+function put(id,html){var e=$(id);if(e)e.innerHTML=html}
+function calcAll(){
+  var i;
+  if($("o-r")){
+    var w=gv("r-w"),h=gv("r-h"),b=gv("r-b"),bits=w*h*b;
+    put("o-r",oi(fmtB(bits/8),"несжатый объём")+oi((bits/1e6).toFixed(1)+" Мбит","в битах","m")+oi((w*h/1e6).toFixed(2)+" Мпикс","пикселей","l"));
+    var sp=$("s-r");if(sp){var hh="";var ks=[.25,.5,1,2,4];for(i=0;i<ks.length;i++)hh+='<i style="height:'+Math.min(100,12+ks[i]*22)+'%"></i>';sp.innerHTML=hh}
+  }
+  if($("o-p")){
+    var f=gv("p-f"),n=gv("p-n"),c=gv("p-c"),t=gv("p-t"),R=f*n*c;
+    put("o-p",oi((R/1e6).toFixed(3)+" Мбит/с","битрейт PCM")+oi(fmtB(R*t/8),"объём за "+t+" с","m")+oi((R/1e6*60/8).toFixed(1)+" МБ/мин","минутный поток","l"));
+  }
+  if($("o-k")){
+    var a=Math.max(gv("k-a"),.0001),bb=Math.max(gv("k-b"),.0001),K=a/bb;
+    put("o-k",oi(K.toFixed(2)+"×","коэффициент K")+oi(((1-bb/a)*100).toFixed(1)+"%","экономия объёма","l")+oi(fmtB(Math.max(a-bb,0)*1024),"сэкономлено","m"));
+    var sp2=$("s-k");if(sp2){var h2="";var ks2=[1,2,4,8,16,32];
+      for(i=0;i<ks2.length;i++)h2+='<i style="height:'+Math.min(100,Math.log(ks2[i]+1)/Math.log(2)*18)+'%;opacity:'+(K>=ks2[i]?1:.28)+'"></i>';sp2.innerHTML=h2}
+  }
+  if($("o-t")){
+    var V=gv("t-v"),Rr=Math.max(gv("t-r"),.01),tt=8*V*1048576/(Rr*1e6);
+    put("o-t",oi(tt<60?tt.toFixed(2)+" с":(tt/60).toFixed(2)+" мин","время передачи")+oi((Rr*.8).toFixed(1)+" Мбит/с","полезно с запасом 20%","m")+oi((V/(tt||1)).toFixed(1)+" МБ/с","фактическая скорость","l"));
+  }
+  if($("o-s")){
+    var nn=gv("s-n"),ss=gv("s-s"),vv=gv("s-v"),rr=gv("s-r"),tot=nn*ss*vv;
+    put("o-s",oi((tot/1024).toFixed(2)+" ГиБ","полезные данные")+oi((tot*rr/1024).toFixed(2)+" ГиБ","с избыточностью","m")+oi((tot*rr/1048576).toFixed(3)+" ТиБ","в тебибайтах","l"));
+  }
+  if($("o-l")){
+    var lw=gv("l-w"),lh=gv("l-h"),lf=gv("l-f"),lb=Math.max(gv("l-b"),.01),raw=lw*lh*12*lf;
+    put("o-l",oi((raw/1e9).toFixed(2)+" Гбит/с","несжатый 4:2:0")+oi((raw/1e6/lb).toFixed(0)+"×","степень сжатия","m")+oi((lb*1.2).toFixed(2)+" Мбит/с","канал с запасом","l"));
+    var tb=$("ladder");
+    if(tb){
+      var prof=[[1,8],[.667,4],[.5,2.5],[.333,1]],names=["A","B","C","D"];
+      var hh2='<thead><tr><th>Профиль</th><th>Разрешение</th><th>FPS</th><th>Битрейт</th><th>Канал +20%</th><th>Размер за 60 с</th></tr></thead><tbody>';
+      for(i=0;i<prof.length;i++){
+        var Wp=Math.max(Math.round(lw*prof[i][0]/2)*2,2),Hp=Math.max(Math.round(lh*prof[i][0]/2)*2,2),br=lb*prof[i][1]/8;
+        hh2+='<tr><td class="mono" style="color:var(--a2)">'+names[i]+'</td><td>'+Wp+'×'+Hp+'</td><td>'+lf+'</td><td class="mono">'+br.toFixed(2)+' Мбит/с</td>'+
+        '<td class="mono" style="color:var(--lime)">'+(br*1.2).toFixed(2)+' Мбит/с</td><td>'+(br*60/8).toFixed(1)+' МБ</td></tr>';
+      }
+      tb.innerHTML=hh2+'</tbody>';
+    }
+  }
+}
+function vSources(){
+  var h='<div class="ey">Раздел 13</div><h1 class="st">Дополнительная литература и источники</h1>'+
+  '<p class="sl">Электронные источники приводятся с указанием даты обращения; при выполнении лабораторной работы № 6 версия программного обеспечения и дата проверки фиксируются в таблице обязательно.</p><div class="g2">';
+  for(var i=0;i<SOURCES.length;i++){
+    var s=SOURCES[i],cite=s.t+" "+s.d+(s.u?" — URL: "+s.u:""),cid=COPY.push(cite)-1;
+    h+='<article class="card" style="padding:18px" data-rv><div style="display:flex;gap:12px"><span class="pill c" style="height:26px">'+pad2(i+1)+'</span>'+
+    '<div style="flex:1;min-width:0"><h3 style="font-size:.92rem;font-family:var(--B);line-height:1.45;margin-bottom:6px">'+esc(s.t)+'</h3>'+
+    '<p style="font-size:.78rem;color:var(--mu);margin-bottom:10px">'+esc(s.d)+'</p><div class="row">'+
+    (s.u?'<a class="btn sm" href="'+esc(s.u)+'" target="_blank" rel="noopener noreferrer">'+ico("ext")+'Открыть источник</a>':"")+
+    '<button type="button" class="btn sm gh" data-a="copy" data-v="'+cid+'">'+ico("copy")+'Копировать описание</button></div></div></div></article>';
+  }
+  return h+'</div>';
+}
+var SPY=null,RV=null;
+if(W.IntersectionObserver){
+  RV=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++){if(es[i].isIntersecting){es[i].target.classList.add("in");RV.unobserve(es[i].target)}}},{threshold:.05});
+}
+function reveal(){
+  var nodes=D.querySelectorAll("[data-rv]:not(.in)");
+  if(!RV){for(var i=0;i<nodes.length;i++)nodes[i].classList.add("in");return}
+  RV.disconnect();
+  for(i=0;i<nodes.length;i++){nodes[i].style.transitionDelay=Math.min(i,8)*40+"ms";RV.observe(nodes[i])}
+}
+function route(){
+  var h=W.location.hash.replace(/^#\/?/,"");
+  if(!h)return{v:"title",p:""};
+  var parts=h.split("/");
+  return {v:parts[0]||"title",p:parts[1]||""};
+}
+function go(h){closeLayers();if(W.location.hash===h)render();else W.location.hash=h}
+function progress(){
+  var dn=totalDone(),pc=Math.round(dn/TOTAL_STEPS*100),i;
+  var r=$("ring");if(r)r.setAttribute("stroke-dashoffset",(56.5*(1-pc/100)).toFixed(1));
+  var p=$("pct");if(p)p.textContent=pc+"%";
+  var bars=D.querySelectorAll("[data-bar]");
+  for(i=0;i<bars.length;i++){var l=labBy(parseInt(bars[i].getAttribute("data-bar"),10));if(l)bars[i].style.width=pctOf(l)+"%"}
+  var pcs=D.querySelectorAll("[data-pct]");
+  for(i=0;i<pcs.length;i++){var l2=labBy(parseInt(pcs[i].getAttribute("data-pct"),10));if(l2)pcs[i].textContent=pctOf(l2)+"%"}
+  var br=$("bigRing");if(br)br.setAttribute("stroke-dashoffset",(207*(1-dn/TOTAL_STEPS)).toFixed(1));
+  var bp=$("bigPct");if(bp)bp.textContent=pc+"%";
+  var bs=$("bigSteps");if(bs)bs.textContent=dn+" из "+TOTAL_STEPS+" шагов";
+  var fin=0;for(i=0;i<LABS.length;i++){if(pctOf(LABS[i])===100)fin++}
+  var bh=$("bigHours");if(bh)bh.textContent=fin+" работ завершено · "+hoursDone()+" ч";
+}
+function render(){
+  var r=route(),v=r.v,p=r.p,view=$("view");
+  if(!view)return;
+  if(SPY){SPY.disconnect();SPY=null}
+  closeLayers();
+  var html;
+  if(v==="theory")html=vTheory();
+  else if(v==="req")html=vReq();
+  else if(v==="labs")html=vLabs();
+  else if(v==="lab")html=vLab(parseInt(p,10)||1);
+  else if(v==="questions")html=vQuestions();
+  else if(v==="tools")html=vTools();
+  else if(v==="sources")html=vSources();
+  else{v="title";html=vTitle()}
+  view.innerHTML=html;
+  var key=(v==="lab")?"labs":v,links=D.querySelectorAll("#nav a");
+  for(var i=0;i<links.length;i++){
+    var on=links[i].getAttribute("data-nav")===key;
+    links[i].className=on?"on":"";
+    if(on)links[i].setAttribute("aria-current","page");else links[i].removeAttribute("aria-current");
+  }
+  var nv=$("nav");if(nv)nv.className="";
+  var mb=$("burger");if(mb)mb.setAttribute("aria-expanded","false");
+  if(v==="questions")paintCard();
+  calcAll();reveal();spy();progress();syncDock();
+  if(v==="theory"&&p){var el=$(thId(p));if(el)W.setTimeout(function(){el.scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"start"})},80)}
+  if(!KEEP)W.scrollTo(0,0);
+  KEEP=false;
+  bindPlan();
+}
+function spy(){
+  if(!W.IntersectionObserver)return;
+  var links=[].slice.call(D.querySelectorAll("[data-spy]")),targets=[];
+  if(!links.length)return;
+  for(var i=0;i<links.length;i++){var t=$(links[i].getAttribute("data-spy"));if(t)targets.push(t)}
+  if(!targets.length)return;
+  SPY=new IntersectionObserver(function(es){
+    for(var j=0;j<es.length;j++){
+      if(!es[j].isIntersecting)continue;
+      for(var k=0;k<links.length;k++)links[k].className=links[k].getAttribute("data-spy")===es[j].target.id?"on":"";
+    }
+  },{rootMargin:"-90px 0px -62% 0px",threshold:0});
+  for(i=0;i<targets.length;i++)SPY.observe(targets[i]);
+}
+function bindPlan(){
+  var plan=$("plan");if(!plan)return;
+  var items=plan.querySelectorAll("[data-plan]"),drag=null;
+  for(var i=0;i<items.length;i++){
+    (function(el){
+      el.addEventListener("dragstart",function(e){drag=parseInt(el.getAttribute("data-plan"),10);el.className="pi dg";
+        if(e.dataTransfer){e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",String(drag))}catch(x){}}});
+      el.addEventListener("dragend",function(){el.className="pi";var ov=plan.querySelectorAll(".ov");for(var k=0;k<ov.length;k++)ov[k].className="pi"});
+      el.addEventListener("dragover",function(e){e.preventDefault();el.className="pi ov"});
+      el.addEventListener("dragleave",function(){el.className="pi"});
+      el.addEventListener("drop",function(e){
+        e.preventDefault();el.className="pi";
+        var to=parseInt(el.getAttribute("data-plan"),10);
+        if(drag===null||drag===to)return;
+        var a=S.plan.slice(),f=a.indexOf(drag),t=a.indexOf(to);
+        if(f<0||t<0)return;
+        a.splice(f,1);a.splice(t,0,drag);S.plan=a;save();
+        plan.innerHTML=planHTML();bindPlan();
+        if(S.filter.sort==="plan")paintLabs();
+        SND.tick();toast("Порядок изучения обновлён","ok");drag=null;
+      });
+    })(items[i]);
+  }
+}
+function movePlan(n,dir){
+  var a=S.plan.slice(),i=a.indexOf(n),j=i+dir;
+  if(i<0||j<0||j>=a.length)return;
+  var t=a[i];a[i]=a[j];a[j]=t;S.plan=a;save();
+  var pl=$("plan");if(pl){pl.innerHTML=planHTML();bindPlan()}
+  if(S.filter.sort==="plan")paintLabs();
+  SND.tick();
+}
+function lock(on){D.body.className=on?"lock":""}
+function closeLayers(){var L=$("layers");if(L&&L.innerHTML){L.innerHTML="";lock(false)}PAL.open=false}
+function openDrawer(n){
+  var l=labBy(n);if(!l)return;
+  var L=$("layers"),h='<div class="scrim" data-a="close"></div><aside id="drawer" role="dialog" aria-modal="true" aria-label="Быстрый просмотр">'+
+  '<div class="row"><span class="pill m">ЛР № '+l.n+'</span><span class="pill c">'+l.h+' ч</span>'+
+  '<button type="button" class="ib" style="margin-left:auto" data-a="close" aria-label="Закрыть">'+ico("close")+'</button></div>'+
+  '<h3>'+esc(l.title)+'</h3><p style="color:var(--mu);font-size:.8rem">'+esc(l.topic)+'</p>'+
+  '<div class="bar" style="margin:14px 0"><i style="width:'+pctOf(l)+'%"></i></div>'+
+  '<div style="font-size:.74rem;color:var(--dim);margin-bottom:16px">'+doneOf(l)+' из '+nsteps(l)+' шагов · '+pctOf(l)+'%</div>'+
+  '<h4 style="font-size:.8rem;color:var(--a2);margin-bottom:8px">Цель</h4><p style="font-size:.86rem;color:#d3daf8">'+esc(l.goal)+'</p>'+
+  '<h4 style="font-size:.8rem;color:var(--a2);margin:16px 0 8px">Состав</h4><ul style="font-size:.82rem;color:var(--mu);padding-left:18px;margin:0">'+
+  '<li>'+nsteps(l)+' шагов выполнения</li><li>'+l.tables.length+' таблиц протокола</li><li>'+l.q.length+' контрольных вопросов</li></ul>'+
+  '<h4 style="font-size:.8rem;color:var(--a2);margin:16px 0 8px">Технологии</h4><div class="row">';
+  for(var i=0;i<l.tags.length;i++)h+='<span class="pill '+TONE[i%4]+'">'+esc(l.tags[i])+'</span>';
+  h+='</div><div class="row" style="margin-top:22px"><button type="button" class="btn pri" data-a="go" data-v="#/lab/'+l.n+'">'+ico("right")+'Открыть работу</button>'+
+  '<button type="button" class="btn" data-a="labmd" data-v="'+l.n+'">'+ico("down")+'.md</button></div></aside>';
+  L.innerHTML=h;lock(true);SND.tick();
+  var b=L.querySelector('[data-a="close"]');if(b)b.focus();
+}
+var INDEX=[];
+(function(){
+  INDEX.push({k:"Раздел",t:"Титул и аннотация",s:"Начало документа",h:"#/title"});
+  INDEX.push({k:"Раздел",t:"Требования к выполнению и отчёту",s:"Раздел 2",h:"#/req"});
+  INDEX.push({k:"Раздел",t:"Контрольные вопросы (50)",s:"Тренажёр",h:"#/questions"});
+  INDEX.push({k:"Раздел",t:"Инженерный стенд и калькуляторы",s:"Расчёты",h:"#/tools"});
+  INDEX.push({k:"Раздел",t:"Литература и источники",s:"18 позиций",h:"#/sources"});
+  var i,j;
+  for(i=0;i<THEORY.length;i++){
+    var t=THEORY[i];
+    INDEX.push({k:"Теория",t:t.id+". "+t.t,s:t.p[0].slice(0,90)+"…",h:"#/theory/"+t.id});
+    for(j=0;j<t.p.length;j++)INDEX.push({k:"Абзац",t:t.p[j].slice(0,78)+"…",s:"Подраздел "+t.id,b:t.p[j],h:"#/theory/"+t.id});
+  }
+  for(i=0;i<LABS.length;i++){
+    var l=LABS[i];
+    INDEX.push({k:"ЛР "+l.n,t:l.title,s:l.topic+" · "+l.h+" ч",h:"#/lab/"+l.n});
+    for(j=0;j<l.q.length;j++)INDEX.push({k:"Вопрос ЛР",t:l.q[j],s:"ЛР № "+l.n,h:"#/lab/"+l.n});
+    for(j=0;j<l.steps.length;j++){if(l.steps[j].t)INDEX.push({k:"Шаг",t:l.steps[j].t.slice(0,90),s:"ЛР № "+l.n,b:l.steps[j].t,h:"#/lab/"+l.n})}
+  }
+  for(i=0;i<QUESTIONS.length;i++)INDEX.push({k:"Вопрос",t:QUESTIONS[i][0],s:"Опора: подраздел "+QUESTIONS[i][1],h:"#/questions"});
+  for(i=0;i<SOURCES.length;i++)INDEX.push({k:"Источник",t:SOURCES[i].t,s:SOURCES[i].d,h:"#/sources"});
+})();
+function openPal(){
+  PAL.open=true;PAL.i=0;
+  $("layers").innerHTML='<div class="scrim" data-a="close"></div><div id="pal" role="dialog" aria-modal="true" aria-label="Поиск по документу">'+
+  '<div class="pin">'+ico("search")+'<input id="palq" placeholder="Поиск по теории, работам, шагам, вопросам…" autocomplete="off" data-i="palq" aria-label="Строка поиска"><span class="kbd">Esc</span></div>'+
+  '<div id="plist"></div><div class="pfoot"><span>↑ ↓ — выбор</span><span>Enter — перейти</span><span>Ctrl+K — открыть/закрыть</span></div></div>';
+  lock(true);palSearch("");
+  var q=$("palq");if(q)q.focus();
+  SND.tick();
+}
+function palSearch(v){
+  var s=String(v||"").trim().toLowerCase(),out=[],i;
+  if(!s){
+    for(i=0;i<INDEX.length&&out.length<16;i++){if(INDEX[i].k==="Раздел"||INDEX[i].k==="Теория"||/^ЛР \d$/.test(INDEX[i].k))out.push(INDEX[i])}
+  }else{
+    var scored=[];
+    for(i=0;i<INDEX.length;i++){
+      var x=INDEX[i],t=x.t.toLowerCase(),b=(x.b||"").toLowerCase(),u=(x.s||"").toLowerCase(),sc=0;
+      if(t.indexOf(s)>=0)sc+=10;
+      if(b.indexOf(s)>=0)sc+=4;
+      if(u.indexOf(s)>=0)sc+=2;
+      if(t.indexOf(s)===0)sc+=8;
+      if(sc>0)scored.push({x:x,sc:sc});
+    }
+    scored.sort(function(a,b){return b.sc-a.sc});
+    for(i=0;i<scored.length&&i<26;i++)out.push(scored[i].x);
+  }
+  PAL.res=out;PAL.i=0;palPaint();
+}
+function palPaint(){
+  var el=$("plist");if(!el)return;
+  if(!PAL.res.length){el.innerHTML='<div class="empty">Ничего не найдено</div>';return}
+  var h="";
+  for(var i=0;i<PAL.res.length;i++){
+    var r=PAL.res[i];
+    h+='<button type="button" class="pr'+(i===PAL.i?" on":"")+'" data-a="palgo" data-v="'+i+'"><span class="ptb">'+esc(r.k)+'</span>'+
+    '<span style="min-width:0"><span class="px">'+esc(r.t)+'</span><span class="py">'+esc(r.s||"")+'</span></span></button>';
+  }
+  el.innerHTML=h;
+}
+var BT=String.fromCharCode(96);
+function labMD(l){
+  var md="# ЛАБОРАТОРНАЯ РАБОТА № "+l.n+". "+l.title+"\n\n**Трудоемкость:** "+l.h+" ч · "+l.sec+"\n**Тема занятия:** "+l.topic+
+  "\n\n## Цель работы\n\n"+l.goal+"\n\n## Теоретические сведения\n\n"+l.th.join("\n\n")+"\n\n## Используемое программное обеспечение\n\n"+l.soft+"\n\n## Порядок выполнения работы\n\n";
+  var k=0,i,j;
+  for(i=0;i<l.steps.length;i++){
+    var s=l.steps[i];
+    if(s.stage){md+="\n### "+s.stage+"\n\n";continue}
+    k++;md+=k+". "+s.t+"\n\n";
+    if(s.code)md+=BT+BT+BT+"\n"+s.code+"\n"+BT+BT+BT+"\n\n";
+  }
+  if(l.extra)md+="## "+l.extra.t+"\n\n"+l.extra.p+"\n\n";
+  for(i=0;i<l.tables.length;i++){
+    var t=l.tables[i],rows=rowsOf(l.n,i);
+    md+="## "+t.cap+"\n\n| "+t.cols.join(" | ")+" |\n|";
+    for(j=0;j<t.cols.length;j++)md+="---|";
+    md+="\n";
+    for(j=0;j<rows.length;j++){
+      var line=[];
+      for(var c=0;c<t.cols.length;c++)line.push(rows[j][c]||"—");
+      md+="| "+line.join(" | ")+" |\n";
+    }
+    md+="\n";
+  }
+  md+="## Содержание отчета\n\n"+l.report+"\n\n## Контрольные вопросы\n\n";
+  for(i=0;i<l.q.length;i++)md+=(i+1)+". "+l.q[i]+"\n";
+  return md;
+}
+function labCSV(l){
+  var csv="",i,j,c;
+  for(i=0;i<l.tables.length;i++){
+    var t=l.tables[i],rows=rowsOf(l.n,i);
+    csv+=t.cap+"\n"+t.cols.join(";")+"\n";
+    for(j=0;j<rows.length;j++){
+      var line=[];
+      for(c=0;c<t.cols.length;c++)line.push(String(rows[j][c]||"").replace(/;/g,","));
+      csv+=line.join(";")+"\n";
+    }
+    csv+="\n";
+  }
+  return "\uFEFF"+csv;
+}
+function buildPrint(){
+  var P=[],i,j;
+  P.push('<div class="tp"><p>'+esc(META.org)+'</p><p><b>'+esc(META.uni)+'</b></p><p>'+esc(META.dep)+'</p>'+
+  '<p style="margin-top:36pt">'+esc(META.author)+'</p><div class="big">ОСНОВЫ УПРАВЛЕНИЯ<br>МУЛЬТИМЕДИЙНЫМИ ДАННЫМИ</div>'+
+  '<p>'+esc(META.sub)+'</p><p><i>'+esc(META.part)+'</i></p><p style="margin-top:28pt">'+esc(META.aud)+'</p>'+
+  '<p style="margin-top:20pt">Авторская разработка</p><p style="margin-top:56pt">'+esc(META.city)+'</p></div>');
+  P.push('<p>'+esc(META.bib)+'</p>');
+  for(i=0;i<META.ann.length;i++)P.push('<p>'+esc(META.ann[i])+'</p>');
+  var toc='<h2>ОГЛАВЛЕНИЕ</h2><ol><li>Теоретические основы хранения, программной обработки и применения мультимедийных данных</li><li>Выполнение лабораторных работ</li>';
+  for(i=0;i<LABS.length;i++)toc+='<li>Лабораторная работа № '+LABS[i].n+'. '+esc(LABS[i].title)+' — '+LABS[i].h+' ч</li>';
+  P.push(toc+'<li>Контрольные вопросы</li><li>Дополнительная литература и источники</li></ol>');
+  var th='<h2 class="pl">1. ТЕОРЕТИЧЕСКИЕ ОСНОВЫ</h2>';
+  for(i=0;i<THEORY.length;i++){
+    th+='<h3>'+THEORY[i].id+'. '+esc(THEORY[i].t)+'</h3>';
+    for(j=0;j<THEORY[i].p.length;j++)th+='<p>'+esc(THEORY[i].p[j])+'</p>';
+  }
+  P.push(th);
+  var rq='<h2 class="pl">2. ВЫПОЛНЕНИЕ ЛАБОРАТОРНЫХ РАБОТ</h2><h3>2.1. Общие требования</h3><p>'+esc(REQ.intro)+'</p>'+
+  '<table><tr><th>№</th><th>Тема занятия</th><th>Тема работы</th><th>Ч</th></tr>';
+  for(i=0;i<LABS.length;i++)rq+='<tr><td>'+LABS[i].n+'</td><td>'+esc(LABS[i].topic)+'</td><td>'+esc(LABS[i].title)+'</td><td>'+LABS[i].h+'</td></tr>';
+  rq+='<tr><td></td><td></td><td><b>Итого</b></td><td><b>36</b></td></tr></table><p><i>'+esc(REQ.note)+'</i></p>';
+  for(i=0;i<REQ.paras.length;i++)rq+='<p>'+esc(REQ.paras[i])+'</p>';
+  rq+='<h3>2.2. Содержание отчета</h3><p>'+esc(REQ.rlead)+'</p><ul>';
+  for(i=0;i<REQ.rlist.length;i++)rq+='<li>'+esc(REQ.rlist[i])+'</li>';
+  rq+='</ul><p>'+esc(REQ.rtail)+'</p><h3>2.3. Требования к репозиторию</h3><p>'+esc(REQ.plead)+'</p><pre>'+esc(REQ.repo)+'</pre><p>'+esc(REQ.ptail)+'</p>';
+  P.push(rq);
+  for(i=0;i<LABS.length;i++){
+    var l=LABS[i],parts=[],open=false;
+    for(j=0;j<l.steps.length;j++){
+      var s=l.steps[j];
+      if(s.stage){if(open){parts.push("</ol>");open=false}parts.push('<h4>'+esc(s.stage)+'</h4>')}
+      else{if(!open){parts.push("<ol>");open=true}parts.push('<li>'+esc(s.t)+(s.code?'<pre>'+esc(s.code)+'</pre>':"")+'</li>')}
+    }
+    if(open)parts.push("</ol>");
+    var b='<div class="pl"><h2>'+(l.n+2)+'. ЛАБОРАТОРНАЯ РАБОТА № '+l.n+'. '+esc(l.title.toUpperCase())+'</h2>'+
+    '<p><i>'+esc(l.topic)+' · '+l.h+' ч · '+esc(l.sec)+'</i></p><h3>Цель работы</h3><p>'+esc(l.goal)+'</p><h3>Теоретические сведения</h3>';
+    for(j=0;j<l.th.length;j++)b+='<p>'+esc(l.th[j])+'</p>';
+    b+='<h3>Используемое программное обеспечение</h3><p>'+esc(l.soft)+'</p><h3>Порядок выполнения работы</h3>'+parts.join("");
+    if(l.extra)b+='<h3>'+esc(l.extra.t)+'</h3><p>'+esc(l.extra.p)+'</p>';
+    for(j=0;j<l.tables.length;j++){
+      var t=l.tables[j],rows=rowsOf(l.n,j);
+      b+='<h3>'+esc(t.cap)+'</h3><table><tr>';
+      for(var c=0;c<t.cols.length;c++)b+='<th>'+esc(t.cols[c])+'</th>';
+      b+='</tr>';
+      for(var r=0;r<rows.length;r++){
+        b+='<tr>';
+        for(var c2=0;c2<t.cols.length;c2++)b+='<td>'+esc(rows[r][c2]||"—")+'</td>';
+        b+='</tr>';
+      }
+      b+='</table>';
+    }
+    b+='<h3>Содержание отчета</h3><p>'+esc(l.report)+'</p><h3>Контрольные вопросы</h3><ol>';
+    for(j=0;j<l.q.length;j++)b+='<li>'+esc(l.q[j])+'</li>';
+    P.push(b+'</ol></div>');
+  }
+  var qq='<h2 class="pl">12. КОНТРОЛЬНЫЕ ВОПРОСЫ</h2><ol>';
+  for(i=0;i<QUESTIONS.length;i++)qq+='<li>'+esc(QUESTIONS[i][0])+'</li>';
+  P.push(qq+'</ol>');
+  var ss='<h2 class="pl">13. ДОПОЛНИТЕЛЬНАЯ ЛИТЕРАТУРА И ИСТОЧНИКИ</h2><ol>';
+  for(i=0;i<SOURCES.length;i++)ss+='<li>'+esc(SOURCES[i].t)+' — '+esc(SOURCES[i].d)+(SOURCES[i].u?' — URL: '+esc(SOURCES[i].u):"")+'</li>';
+  P.push(ss+'</ol>');
+  var root=$("print");if(root)root.innerHTML=P.join("");
+}
+function setStep(n,i){
+  var l=labBy(n);if(!l)return;
+  if(!S.steps[n]){var a=[];for(var k=0;k<nsteps(l);k++)a.push(false);S.steps[n]=a}
+  var was=!!S.steps[n][i];S.steps[n][i]=!was;save();
+  var box=D.querySelector('[data-a="step"][data-v="'+n+':'+i+'"]');
+  if(box){box.className="sbox"+(!was?" on":"");box.setAttribute("aria-pressed",!was?"true":"false");
+    var st=box.parentNode;if(st&&st.className.indexOf("step")===0)st.className="step"+(!was?" done":"")}
+  progress();
+  var badge=$("doneBadge");if(badge)badge.style.display=pctOf(l)===100?"":"none";
+  if(!was){SND.yes();if(pctOf(l)===100){SND.win();toast("ЛР № "+n+" завершена — "+l.h+" ч засчитано","ok")}}else SND.no();
+}
+function setKnown(k){
+  if(S.known[k])delete S.known[k];else S.known[k]=true;
+  save();
+  var bs=D.querySelectorAll('[data-a="known"][data-v="'+k+'"]');
+  for(var i=0;i<bs.length;i++){
+    bs[i].textContent=S.known[k]?"изучен":"отметить";
+    var it=bs[i].parentNode;if(it&&it.className.indexOf("qi")===0)it.className="qi"+(S.known[k]?" known":"");
+  }
+  if(S.known[k])SND.yes();else SND.no();
+  var kc=knownCount(),p=$("knownPill"),bar=$("knownBar");
+  if(p)p.textContent="Изучено "+kc+" / 50";
+  if(bar)bar.style.width=kc/50*100+"%";
+}
+function doSaveView(){
+  var inp=$("viewName");if(!inp)return;
+  var name=(inp.value||"").replace(/^\s+|\s+$/g,"");
+  if(!name){toast("Введите название вида","warn");inp.focus();return}
+  S.views.push({name:name,q:S.filter.q,sec:S.filter.sec,sort:S.filter.sort});save();
+  inp.value="";var r=$("saveRow");if(r)r.style.display="none";
+  var sv=$("savedViews");if(sv)sv.innerHTML=savedHTML();
+  toast("Вид сохранён","ok");SND.yes();
+}
+function act(a,v,el){
+  var i,sn;
+  if(a==="go"){go(v);return}
+  if(a==="jump"){var t=$(v);if(t)t.scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"start"});return}
+  if(a==="close"){closeLayers();return}
+  if(a==="menu"){var nv=$("nav"),on=nv.className!=="open";nv.className=on?"open":"";el.setAttribute("aria-expanded",on?"true":"false");return}
+  if(a==="pal"){if(PAL.open)closeLayers();else openPal();return}
+  if(a==="palgo"){var r=PAL.res[parseInt(v,10)];if(r){go(r.h);SND.tick()}return}
+  if(a==="sound"){S.sound=!S.sound;save();paintSound();if(S.sound){SND.init();SND.yes()}toast(S.sound?"Звук интерфейса включён":"Звук выключен");return}
+  if(a==="print"){buildPrint();toast("Печатная версия сформирована — откроется диалог печати");W.setTimeout(function(){W.print()},300);return}
+  if(a==="dexp"){var d=$("deck"),op=d.className.indexOf("open")<0;d.className=op?"open":"";el.setAttribute("aria-expanded",op?"true":"false");syncDock();W.setTimeout(syncDock,340);return}
+  if(a==="preset"){S.deck.hue=parseInt(v,10);save();applyDeck();syncDeck();SND.tick();return}
+  if(a==="dflag"){S.deck[v]=!S.deck[v];save();applyDeck();syncDeck();SND.tick();return}
+  if(a==="dreset"){var old=JSON.parse(JSON.stringify(S.deck));S.deck={};for(var k in DEF){if(Object.prototype.hasOwnProperty.call(DEF,k))S.deck[k]=DEF[k]}
+    save();applyDeck();syncDeck();toast("Оформление сброшено","","Отменить",function(){S.deck=old;save();applyDeck();syncDeck()});return}
+  if(a==="drand"){var old2=JSON.parse(JSON.stringify(S.deck));
+    S.deck.hue=Math.floor(Math.random()*360);S.deck.glow=60+Math.floor(Math.random()*120);
+    S.deck.particles=40+Math.floor(Math.random()*160);S.deck.speed=40+Math.floor(Math.random()*160);
+    S.deck.wave=50+Math.floor(Math.random()*130);S.deck.turb=Math.floor(Math.random()*180);
+    S.deck.grid=24+Math.floor(Math.random()*100);S.deck.gop=6+Math.floor(Math.random()*30);
+    S.deck.grain=Math.floor(Math.random()*14);S.deck.mode=["wave","spectrum","scope"][Math.floor(Math.random()*3)];
+    save();applyDeck();syncDeck();SND.yes();
+    toast("Случайное оформление применено","ok","Отменить",function(){S.deck=old2;save();applyDeck();syncDeck()});return}
+  if(a==="dpng"){FX.png();return}
+  if(a==="step"){var sp=v.split(":");setStep(parseInt(sp[0],10),parseInt(sp[1],10));return}
+  if(a==="known"){setKnown(v);return}
+  if(a==="copy"){
+    var txt=COPY[parseInt(v,10)]||"",isCode=el.className.indexOf("cp")>=0,orig=isCode?ico("copy")+"Копировать":ico("copy")+"Копировать описание";
+    copyText(txt).then(function(ok){
+      el.innerHTML=ok?ico("check")+"Скопировано":ico("info")+"Выделите вручную";
+      if(ok)SND.tick();else toast("Буфер обмена недоступен — скопируйте текст вручную","warn");
+      W.setTimeout(function(){el.innerHTML=orig},1700);
+    });return}
+  if(a==="sel"){var n=parseInt(v,10);if(SEL[n])delete SEL[n];else SEL[n]=true;paintLabs();SND.tick();return}
+  if(a==="bulkdone"){sn=snap();for(var kk in SEL){var lb=labBy(parseInt(kk,10));if(!lb)continue;var arr=[];for(i=0;i<nsteps(lb);i++)arr.push(true);S.steps[lb.n]=arr}
+    save();SEL={};paintLabs();SND.win();toast("Выбранные работы отмечены выполненными","ok","Отменить",function(){undo(sn)});return}
+  if(a==="bulkreset"){sn=snap();for(var k2 in SEL)S.steps[parseInt(k2,10)]=[];save();SEL={};paintLabs();
+    toast("Шаги выбранных работ сброшены","","Отменить",function(){undo(sn)});return}
+  if(a==="bulkclear"){SEL={};paintLabs();return}
+  if(a==="sec"){S.filter.sec=v;save();paintLabs();SND.tick();return}
+  if(a==="clearf"){S.filter.q="";S.filter.sec="all";save();var q=$("labq");if(q)q.value="";paintLabs();return}
+  if(a==="viewtoggle"){S.filter.view=S.filter.view==="grid"?"list":"grid";save();el.innerHTML=ico(S.filter.view==="grid"?"list":"grid");paintLabs();SND.tick();return}
+  if(a==="saveview"){var rr=$("saveRow");if(!rr)return;var sh=rr.style.display==="none";rr.style.display=sh?"flex":"none";if(sh){var vi=$("viewName");if(vi)vi.focus()}return}
+  if(a==="saveviewok"){doSaveView();return}
+  if(a==="viewapply"){var vv=S.views[parseInt(v,10)];if(!vv)return;S.filter.q=vv.q;S.filter.sec=vv.sec;S.filter.sort=vv.sort;save();
+    var lq=$("labq");if(lq)lq.value=vv.q;var so=D.querySelector('[data-i="sort"]');if(so)so.value=vv.sort;
+    paintLabs();toast("Вид «"+vv.name+"» применён","ok");return}
+  if(a==="viewdel"){sn=snap();S.views.splice(parseInt(v,10),1);save();var sv=$("savedViews");if(sv)sv.innerHTML=savedHTML();
+    toast("Вид удалён","","Отменить",function(){undo(sn)});return}
+  if(a==="planup"){movePlan(parseInt(v,10),-1);return}
+  if(a==="plandown"){movePlan(parseInt(v,10),1);return}
+  if(a==="drawer"){openDrawer(parseInt(v,10));return}
+  if(a==="laball"){var la=labBy(parseInt(v,10));if(!la)return;sn=snap();var a2=[];for(i=0;i<nsteps(la);i++)a2.push(true);S.steps[la.n]=a2;
+    save();KEEP=true;render();SND.win();toast("ЛР № "+la.n+": все шаги отмечены","ok","Отменить",function(){undo(sn)});return}
+  if(a==="labnone"){sn=snap();S.steps[parseInt(v,10)]=[];save();KEEP=true;render();
+    toast("Шаги работы сброшены","","Отменить",function(){undo(sn)});return}
+  if(a==="labmd"){var lm=labBy(parseInt(v,10));if(lm&&download("LR-"+lm.n+".md",labMD(lm),"text/markdown;charset=utf-8"))toast("Файл .md выгружен","ok");return}
+  if(a==="padd"){var pa=v.split(":"),pn=parseInt(pa[0],10),pt=parseInt(pa[1],10),pl=labBy(pn);if(!pl)return;
+    var row=[];for(i=0;i<pl.tables[pt].cols.length;i++)row.push("");rowsOf(pn,pt).push(row);save();paintProto(pn);SND.tick();return}
+  if(a==="pdel"){var pd=v.split(":"),dn=parseInt(pd[0],10),dt=parseInt(pd[1],10),di=parseInt(pd[2],10),rows=rowsOf(dn,dt);
+    if(rows.length<=1){toast("В таблице должна остаться хотя бы одна строка","warn");return}
+    sn=snap();rows.splice(di,1);save();paintProto(dn);toast("Строка удалена","","Отменить",function(){undo(sn)});return}
+  if(a==="pcsv"){var pc=labBy(parseInt(v,10));if(pc&&download("protocol-LR-"+pc.n+".csv",labCSV(pc),"text/csv;charset=utf-8"))toast("Протокол выгружен в CSV","ok");return}
+  if(a==="pclear"){var cn=parseInt(v,10);sn=snap();for(var pk in S.proto){if(pk.indexOf("t"+cn+"_")===0)delete S.proto[pk]}
+    save();paintProto(cn);toast("Протокол очищен","","Отменить",function(){undo(sn)});return}
+  if(a==="export"){if(download("oumd-progress.json",JSON.stringify({steps:S.steps,known:S.known,proto:S.proto,plan:S.plan,views:S.views},null,2),"application/json"))toast("Прогресс и протоколы выгружены","ok");return}
+  if(a==="import"){
+    var inp=D.createElement("input");inp.type="file";inp.accept="application/json,.json";inp.style.display="none";D.body.appendChild(inp);
+    inp.addEventListener("change",function(){
+      var f=inp.files&&inp.files[0];if(inp.parentNode)inp.parentNode.removeChild(inp);
+      if(!f)return;
+      var rd=new FileReader();
+      rd.onload=function(){
+        try{
+          var d=JSON.parse(String(rd.result));
+          if(!d||typeof d!=="object")throw new Error("bad");
+          var s0=snap(),c=clean(d);
+          S.steps=c.steps;S.known=c.known;S.proto=c.proto;S.plan=c.plan;S.views=c.views;save();KEEP=true;render();
+          toast("Данные импортированы","ok","Отменить",function(){undo(s0)});
+        }catch(x){toast("Файл повреждён или имеет неверный формат","warn")}
+      };
+      rd.onerror=function(){toast("Не удалось прочитать файл","warn")};
+      rd.readAsText(f);
+    });
+    inp.click();return}
+  if(a==="resetall"){sn=snap();S.steps={};S.known={};S.proto={};SEL={};save();KEEP=true;render();
+    toast("Весь прогресс сброшен","","Отменить",function(){undo(sn)},7000);return}
+  if(a==="qf"){TR.filter=v;paintQs();SND.tick();return}
+  if(a==="qprev"){TR.i=(TR.i-1+QUESTIONS.length)%QUESTIONS.length;TR.flip=false;paintCard();SND.tick();return}
+  if(a==="qnext"){TR.i=(TR.i+1)%QUESTIONS.length;TR.flip=false;paintCard();SND.tick();return}
+  if(a==="qflip"){TR.flip=!TR.flip;var f=$("flash");if(f)f.className="flash"+(TR.flip?" flip":"");SND.flip();return}
+  if(a==="qknown"){setKnown("g"+curQ());TR.i=(TR.i+1)%QUESTIONS.length;TR.flip=false;paintCard();paintQs();return}
+  if(a==="qshuffle"){
+    for(i=TR.order.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),tmp=TR.order[i];TR.order[i]=TR.order[j];TR.order[j]=tmp}
+    TR.i=0;TR.flip=false;paintCard();toast("Порядок карточек перемешан");return}
+  if(a==="qreset"){sn=snap();for(var qk in S.known){if(qk.charAt(0)==="g")delete S.known[qk]}save();paintQs();
+    toast("Отметки вопросов сброшены","","Отменить",function(){undo(sn)});return}
+}
+D.addEventListener("click",function(e){
+  var t=e.target;
+  if(!t||t.nodeType!==1||!t.closest)return;
+  var el=t.closest("[data-a]");
+  if(!el)return;
+  var a=el.getAttribute("data-a");
+  if(a!=="copy"&&a!=="palgo")e.preventDefault();
+  try{act(a,el.getAttribute("data-v"),el)}catch(err){toast("Действие не выполнено: "+err.message,"warn")}
+});
+D.addEventListener("input",function(e){
+  var el=e.target;if(!el||el.nodeType!==1)return;
+  var key=el.getAttribute("data-i");if(!key)return;
+  var parts=key.split(":"),kind=parts[0];
+  if(kind==="d"){
+    var dk=parts[1];
+    S.deck[dk]=(el.tagName==="SELECT")?el.value:parseFloat(el.value);
+    save();applyDeck();
+    var a=$("bv-"+dk),b=$("sv-"+dk);
+    if(a)a.textContent=fmtD(dk,S.deck[dk]);
+    if(b)b.textContent=fmtD(dk,S.deck[dk]);
+    var all=D.querySelectorAll('[data-i="d:'+dk+'"]');
+    for(var i=0;i<all.length;i++){if(all[i]!==el)all[i].value=S.deck[dk]}
+    return;
+  }
+  if(kind==="p"){
+    var n=parseInt(parts[1],10),ti=parseInt(parts[2],10),ri=parseInt(parts[3],10),ci=parseInt(parts[4],10),rows=rowsOf(n,ti);
+    if(rows[ri])rows[ri][ci]=el.value;
+    save();return;
+  }
+  if(kind==="q"){S.filter.q=el.value;save();paintLabs();return}
+  if(kind==="sort"){S.filter.sort=el.value;save();paintLabs();return}
+  if(kind==="qq"){TR.q=el.value;paintQs();return}
+  if(kind==="palq"){palSearch(el.value);return}
+  if(kind==="c"){var l=D.querySelector('[data-i="l:'+parts[1]+'"]');if(l)l.value=el.value;calcAll();return}
+  if(kind==="l"){var c=$(parts[1]);if(c)c.value=el.value;calcAll();return}
+});
+D.addEventListener("keydown",function(e){
+  var key=(e.key||"").toLowerCase();
+  if((e.ctrlKey||e.metaKey)&&key==="k"){e.preventDefault();if(PAL.open)closeLayers();else openPal();return}
+  if(e.key==="Escape"){
+    if($("layers").innerHTML){closeLayers();return}
+    var nv=$("nav");if(nv&&nv.className==="open"){nv.className="";var mb=$("burger");if(mb)mb.setAttribute("aria-expanded","false")}
+    return;
+  }
+  if(PAL.open){
+    if(e.key==="ArrowDown"){e.preventDefault();PAL.i=Math.min(PAL.i+1,PAL.res.length-1);palPaint();var o=D.querySelector(".pr.on");if(o)o.scrollIntoView({block:"nearest"})}
+    else if(e.key==="ArrowUp"){e.preventDefault();PAL.i=Math.max(PAL.i-1,0);palPaint();var o2=D.querySelector(".pr.on");if(o2)o2.scrollIntoView({block:"nearest"})}
+    else if(e.key==="Enter"){e.preventDefault();var r=PAL.res[PAL.i];if(r)go(r.h)}
+    return;
+  }
+  var tag=(e.target&&e.target.tagName||"").toLowerCase();
+  if(tag==="input"||tag==="select"||tag==="textarea"||tag==="button"||tag==="a")return;
+  if(e.key==="Enter"&&e.target&&e.target.getAttribute&&e.target.getAttribute("data-a")){
+    e.preventDefault();act(e.target.getAttribute("data-a"),e.target.getAttribute("data-v"),e.target);return;
+  }
+  if(route().v==="questions"){
+    if(e.code==="Space"){e.preventDefault();act("qflip")}
+    else if(e.key==="ArrowRight")act("qnext");
+    else if(e.key==="ArrowLeft")act("qprev");
+    else if(key==="k"||key==="л")act("qknown");
+  }
+});
+D.addEventListener("keydown",function(e){
+  if(e.key!=="Enter")return;
+  var el=e.target;
+  if(!el||el.nodeType!==1||!el.getAttribute)return;
+  if(el.getAttribute("data-i")==="viewname"){e.preventDefault();doSaveView()}
+});
+var sT=0;
+W.addEventListener("scroll",function(){
+  if(sT)return;
+  sT=W.requestAnimationFrame(function(){
+    sT=0;
+    var h=D.documentElement,max=h.scrollHeight-h.clientHeight;
+    var p=max>0?Math.min(100,Math.max(0,(W.pageYOffset||h.scrollTop)/max*100)):0;
+    var tb=$("top");if(tb)tb.style.setProperty("--read",p.toFixed(2)+"%");
+  });
+});
+W.addEventListener("hashchange",render);
+W.addEventListener("pointerdown",function(){if(S.sound)SND.init()},{once:true});
+W.addEventListener("beforeprint",buildPrint);
+W.addEventListener("pageshow",function(){W.setTimeout(syncDock,60)});
+
+(function(){
+  var db=$("dbody"),ds=$("dstrip");
+  if(db)db.innerHTML=deckHTML();
+  if(ds)ds.innerHTML=stripHTML();
+  applyDeck();syncDeck();paintSound();FX.init();render();syncDock();
+  if(W.ResizeObserver){try{new ResizeObserver(function(){syncDock()}).observe($("deck"))}catch(e){}}
+  W.setTimeout(syncDock,300);
+  W.requestAnimationFrame(function(){
+    var nodes=D.querySelectorAll("[data-rv]");
+    for(var i=0;i<nodes.length;i++){var r=nodes[i].getBoundingClientRect();if(r.top<W.innerHeight&&r.bottom>0)nodes[i].classList.add("in")}
+  });
+})();
+
+})();
+</script>
+</body>
+</html>
