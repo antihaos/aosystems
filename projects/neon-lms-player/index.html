@@ -8990,14 +8990,16 @@ app.innerHTML = '<div style="color:#ff2a6d;padding:20px;border:1px solid #ff2a6d
 })();
 </script>
 <!-- ═══════════════════════════════════════════════════════════════════════
-     NEON TRAIN · встраивание в оригинальный NEON LMS PLAYER
-     Единственное действие: вставьте этот блок в исходный файл плеера
-     непосредственно перед закрывающим тегом </body>. Больше ничего
-     менять не нужно — модуль сам подключается к плееру, добавляет
-     переключатель в «⚙ Настройки → Общие», быстрый тумблер над списком
-     и вид «поезд с вагонами» с анимацией центрирования выбранного курса.
-     Весь оригинальный функционал сохраняется без изменений: исходные
-     элементы курсов переносятся в вагоны вместе со всеми обработчиками.
+     NEON TRAIN v2 · поезда курсов И уроков для оригинального NEON LMS PLAYER
+     Единственное действие: ЗАМЕНИТЕ ранее вставленный блок NEON TRAIN
+     (если он есть) этим блоком целиком. Если блока ещё нет — просто
+     вставьте его в исходный файл плеера перед закрывающим тегом </body>.
+     Больше ничего менять не нужно: модуль сам подключается к плееру,
+     добавляет ДВА переключателя в «⚙ Настройки → Общие» (поезд курсов
+     и поезд уроков), быстрые тумблеры над обоими списками и анимацию
+     подъезда выбранного вагона к перрону. Весь оригинальный функционал
+     сохраняется: исходные элементы и кнопки переносятся в вагоны
+     вместе со всеми обработчиками.
      ═══════════════════════════════════════════════════════════════════════ -->
 <style id="neon-train-styles">
 .nt-modebar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 10px; }
@@ -9105,6 +9107,23 @@ app.innerHTML = '<div style="color:#ff2a6d;padding:20px;border:1px solid #ff2a6d
 .nt-hud-load { padding: 6px 14px; border-radius: 16px; border: 1px solid var(--green, #05ffa1); background: rgba(5,255,161,0.1); color: var(--green, #05ffa1); cursor: pointer; font-family: inherit; font-size: 0.78em; white-space: nowrap; transition: all .2s; flex: 0 0 auto; }
 .nt-hud-load:hover:not(:disabled) { background: rgba(5,255,161,0.25); box-shadow: 0 0 12px rgba(5,255,161,0.5); }
 .nt-hud-load:disabled { opacity: .4; cursor: not-allowed; }
+/* ---- поезд уроков: интеграция с .lessons-nav ---- */
+.lessons-nav > .nt-modebar { flex: 1 1 100%; }
+.lessons-nav.nt-as-train { display: block; }
+.lessons-nav.nt-as-train > .lesson-btn { display: none; }
+.nt-yard.nt-lessons { height: 360px; }
+.nt-yard.nt-lessons .nt-wagon { width: 240px; }
+.nt-wagon.lesson .nt-wagon-roof { background: linear-gradient(180deg, #4a3a7a, #241a44); border-color: rgba(185,103,255,0.4); }
+.nt-wagon.lesson .nt-wagon-body { background: repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0 6px, transparent 6px 14px), linear-gradient(180deg, #332c60 0%, #1e1a44 55%, #13102e 100%); border-color: rgba(185,103,255,0.4); }
+.nt-wagon.lesson .nt-wagon-body::after { content: ''; position: absolute; left: 8px; right: 8px; top: 40px; height: 12px; pointer-events: none; opacity: .8; background: repeating-linear-gradient(90deg, rgba(0,240,255,0.35) 0 16px, transparent 16px 26px); border-radius: 3px; box-shadow: inset 0 0 6px rgba(0,240,255,0.25); }
+.nt-wagon.lesson .nt-wagon-window { margin-top: 16px; background: linear-gradient(135deg, rgba(185,103,255,0.3), rgba(0,240,255,0.22)); border-color: rgba(185,103,255,0.5); }
+.nt-wagon.lesson.completed .nt-wagon-body { border-color: rgba(5,255,161,0.55); }
+.nt-wagon.lesson.current .nt-wagon-body { border-color: var(--cyan, #00f0ff); box-shadow: inset 0 4px 8px rgba(255,255,255,0.06), inset 0 -8px 14px rgba(0,0,0,0.5), 0 0 20px rgba(0,240,255,0.45); }
+.nt-wagon-check { flex: 0 0 auto; margin-left: 8px; color: var(--green, #05ffa1); font-weight: bold; text-shadow: 0 0 8px rgba(5,255,161,0.8); }
+.nt-lamp.active { background: var(--cyan, #00f0ff); box-shadow: 0 0 10px rgba(0,240,255,0.9); }
+.nt-cargo-lesson { display: flex; flex-direction: column; justify-content: flex-end; }
+.nt-cargo-lesson .lesson-btn { width: 100%; margin: 0; padding: 5px 8px; font-size: 0.74em; border-radius: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nt-cargo-lesson .lesson-btn:hover { transform: none; }
 @media (max-width: 640px) {
   .nt-yard { height: 360px; }
   .nt-wagon { width: 224px; }
@@ -9112,6 +9131,8 @@ app.innerHTML = '<div style="color:#ff2a6d;padding:20px;border:1px solid #ff2a6d
   .nt-station { max-width: 120px; }
   .nt-hud-load { padding: 6px 10px; }
   .nt-mode-hint { display: none; }
+  .nt-yard.nt-lessons { height: 330px; }
+  .nt-yard.nt-lessons .nt-wagon { width: 210px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .nt-yard.rolling .nt-wheel, .nt-yard.rolling .nt-rod, .nt-yard.rolling .nt-wagon, .nt-yard.rolling .nt-sleepers { animation: none; }
@@ -9120,24 +9141,43 @@ app.innerHTML = '<div style="color:#ff2a6d;padding:20px;border:1px solid #ff2a6d
 <script>
 (function () {
   'use strict';
-  if (window.__neonTrainInstalled) return;
+  if (window.__neonTrainV2) return;
+  window.__neonTrainV2 = true;
   window.__neonTrainInstalled = true;
 
-  var STORE_KEY = 'lms_train_view_v1';
-  var prefs = { enabled: true };
+  var COURSE_KEY = 'lms_train_view_v1';
+  var LESSON_KEY = 'lms_train_lessons_v1';
+  var prefs = { course: true, lesson: true };
   try {
-    var sp = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
-    if (sp && typeof sp === 'object') prefs.enabled = sp.enabled !== false;
+    var sc = JSON.parse(localStorage.getItem(COURSE_KEY) || 'null');
+    if (sc && typeof sc === 'object') prefs.course = sc.enabled !== false;
   } catch (e) {}
-  function savePrefs() { try { localStorage.setItem(STORE_KEY, JSON.stringify(prefs)); } catch (e) {} }
+  try {
+    var sl = JSON.parse(localStorage.getItem(LESSON_KEY) || 'null');
+    if (sl && typeof sl === 'object') prefs.lesson = sl.enabled !== false;
+  } catch (e) {}
+  function savePrefs() {
+    try { localStorage.setItem(COURSE_KEY, JSON.stringify({ enabled: prefs.course })); } catch (e) {}
+    try { localStorage.setItem(LESSON_KEY, JSON.stringify({ enabled: prefs.lesson })); } catch (e) {}
+  }
 
   var reduced = false;
   try { reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-  var mem = { lastTitle: null };
+  var mem = { course: null, lesson: null };
   var applying = false;
 
   function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
-  function titleOf(item) { var nameEl = item.querySelector('.course-name'); if (!nameEl) return (item.textContent || '').replace(/\s+/g, ' ').trim(); var first = nameEl.querySelector('span'); var t = first ? first.textContent : nameEl.textContent; return (t || '').replace(/\s+/g, ' ').trim(); }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function itemTitle(item, kind) {
+    if (kind === 'lesson') return (item.textContent || '').replace(/\s+/g, ' ').trim();
+    var nameEl = item.querySelector('.course-name');
+    if (!nameEl) return (item.textContent || '').replace(/\s+/g, ' ').trim();
+    var first = nameEl.querySelector('span');
+    var t = first ? first.textContent : nameEl.textContent;
+    return (t || '').replace(/\s+/g, ' ').trim();
+  }
+  function isCurrent(item, kind) { return item.classList.contains(kind === 'lesson' ? 'active' : 'current'); }
+  function loadTarget(item, kind) { return kind === 'lesson' ? item : item.querySelector('.quiz-button'); }
   function isInteractive(node) { return node && node.closest && node.closest('button, a, input, select, textarea, label'); }
 
   function buildLoco() {
@@ -9153,34 +9193,40 @@ app.innerHTML = '<div style="color:#ff2a6d;padding:20px;border:1px solid #ff2a6d
     return loco;
   }
 
-  function buildWagon(item, i) {
-    var isCurrent = item.classList.contains('current');
-    var w = el('div', 'nt-wagon' + (isCurrent ? ' current' : ''));
+  function buildWagon(item, i, kind) {
+    var current = isCurrent(item, kind);
+    var completed = kind === 'lesson' && item.classList.contains('completed');
+    var w = el('div', 'nt-wagon' + (kind === 'lesson' ? ' lesson' : '') + (current ? ' current' : '') + (completed ? ' completed' : ''));
     w.dataset.index = String(i);
     var roof = el('div', 'nt-wagon-roof');
     var body = el('div', 'nt-wagon-body');
-    var num = el('div', 'nt-wagon-num', '№ ' + String(i + 1).padStart(2, '0'));
+    var num = el('div', 'nt-wagon-num', kind === 'lesson' ? ('Урок ' + pad2(i + 1)) : ('№ ' + pad2(i + 1)));
     var win = el('div', 'nt-wagon-window');
-    var t = titleOf(item);
-    var titleSpan = el('span', 'nt-wagon-title'); titleSpan.textContent = t; win.appendChild(titleSpan); win.title = t;
-    var cargo = el('div', 'nt-cargo'); cargo.appendChild(item);
+    var t = itemTitle(item, kind);
+    var titleSpan = el('span', 'nt-wagon-title'); titleSpan.textContent = t; win.appendChild(titleSpan);
+    if (completed) win.appendChild(el('span', 'nt-wagon-check', '✓'));
+    win.title = t;
+    var cargo = el('div', 'nt-cargo' + (kind === 'lesson' ? ' nt-cargo-lesson' : ''));
+    cargo.appendChild(item);
     body.appendChild(num); body.appendChild(win); body.appendChild(cargo);
     var under = el('div', 'nt-wagon-under');
     under.innerHTML = '<div class="nt-bogie b1"><div class="nt-wheel"></div><div class="nt-wheel"></div></div><div class="nt-bogie b2"><div class="nt-wheel"></div><div class="nt-wheel"></div></div>';
     var coupler = el('div', 'nt-coupler');
     w.appendChild(roof); w.appendChild(body); w.appendChild(under); w.appendChild(coupler);
-    if (isCurrent) w.appendChild(el('div', 'nt-lamp'));
+    if (current || completed) w.appendChild(el('div', 'nt-lamp' + (kind === 'lesson' && current ? ' active' : '')));
     return w;
   }
 
   function enhance(listEl, opts) {
     opts = opts || {};
+    var kind = opts.kind === 'lesson' ? 'lesson' : 'course';
     var enabled = opts.enabled !== false;
+    var itemSel = kind === 'lesson' ? '.lesson-btn' : '.saved-course-item';
     var prev = listEl.__ntState;
     if (prev) {
       if (prev.cleanup) prev.cleanup();
       if (prev.yard && prev.yard.isConnected) {
-        var old = prev.yard.querySelectorAll('.saved-course-item');
+        var old = prev.yard.querySelectorAll(itemSel);
         for (var oi = 0; oi < old.length; oi++) listEl.appendChild(old[oi]);
         prev.yard.remove();
       }
@@ -9189,14 +9235,16 @@ app.innerHTML = '<div style="color:#ff2a6d;padding:20px;border:1px solid #ff2a6d
     var oldBars = listEl.querySelectorAll(':scope > .nt-modebar');
     for (var ob = 0; ob < oldBars.length; ob++) oldBars[ob].remove();
 
-    var items = Array.prototype.slice.call(listEl.querySelectorAll('.saved-course-item'));
+    var items = Array.prototype.slice.call(listEl.querySelectorAll(itemSel));
     var modebar = el('div', 'nt-modebar');
     var modeBtn = el('button', 'nt-mode-btn', enabled ? '☰ Обычный список' : '🚂 Вид «поезд»');
     modeBtn.type = 'button';
-    modeBtn.title = 'Переключить представление списка курсов (также доступно в ⚙ Настройки → Общие)';
+    modeBtn.title = 'Переключить представление ' + (kind === 'lesson' ? 'списка уроков' : 'списка курсов') + ' (также доступно в ⚙ Настройки → Общие)';
     modeBtn.addEventListener('click', function () { if (typeof opts.onToggle === 'function') opts.onToggle(!enabled); });
     modebar.appendChild(modeBtn);
-    modebar.appendChild(el('span', 'nt-mode-hint', enabled ? 'Каждый вагон — отдельный курс. Клик по вагону подаёт его к перрону, двойной клик открывает курс.' : 'Классический список сохранённых курсов.'));
+    modebar.appendChild(el('span', 'nt-mode-hint', enabled
+      ? (kind === 'lesson' ? 'Каждый вагон — отдельный урок. Клик по вагону подаёт его к перрону, двойной клик открывает урок.' : 'Каждый вагон — отдельный курс. Клик по вагону подаёт его к перрону, двойной клик открывает курс.')
+      : (kind === 'lesson' ? 'Классический список уроков курса.' : 'Классический список сохранённых курсов.')));
     listEl.insertBefore(modebar, listEl.firstChild);
 
     if (!enabled || items.length === 0) {
@@ -9206,7 +9254,9 @@ app.innerHTML = '<div style="color:#ff2a6d;padding:20px;border:1px solid #ff2a6d
     }
     listEl.classList.add('nt-as-train');
 
-    var yard = el('div', 'nt-yard'); yard.tabIndex = 0; yard.setAttribute('aria-label', 'Поезд курсов: каждый вагон — отдельный курс');
+    var yard = el('div', 'nt-yard' + (kind === 'lesson' ? ' nt-lessons' : ''));
+    yard.tabIndex = 0;
+    yard.setAttribute('aria-label', kind === 'lesson' ? 'Поезд уроков: каждый вагон — отдельный урок' : 'Поезд курсов: каждый вагон — отдельный курс');
     var sky = el('div', 'nt-sky');
     sky.innerHTML = '<div class="nt-stars"></div><div class="nt-moon"></div><div class="nt-clouds c1"></div><div class="nt-clouds c2"></div><div class="nt-city"></div><div class="nt-hills"></div>';
     yard.appendChild(sky);
@@ -9217,14 +9267,20 @@ app.innerHTML = '<div style="color:#ff2a6d;padding:20px;border:1px solid #ff2a6d
     yard.appendChild(el('div', 'nt-platform', '<span>ПЕРРОН</span>'));
     convoy.appendChild(buildLoco());
     var wagons = []; var currentIndex = 0;
-    items.forEach(function (item, i) { if (item.classList.contains('current')) currentIndex = i; var wagon = buildWagon(item, i); convoy.appendChild(wagon); wagons.push(wagon); });
+    items.forEach(function (item, i) {
+      if (isCurrent(item, kind)) currentIndex = i;
+      var wagon = buildWagon(item, i, kind);
+      convoy.appendChild(wagon);
+      wagons.push(wagon);
+    });
 
     var hud = el('div', 'nt-hud');
     var prevBtn = el('button', 'nt-hud-btn', '‹'); prevBtn.type = 'button'; prevBtn.title = 'Предыдущий вагон (←)';
     var nextBtn = el('button', 'nt-hud-btn', '›'); nextBtn.type = 'button'; nextBtn.title = 'Следующий вагон (→)';
     var station = el('div', 'nt-station'); var stName = el('span', 'nt-station-name'); var stCount = el('span', 'nt-station-count');
     station.appendChild(stName); station.appendChild(stCount);
-    var loadBtn = el('button', 'nt-hud-load', '🚉 Открыть курс'); loadBtn.type = 'button'; loadBtn.title = 'Загрузить курс, стоящий у перрона (Enter)';
+    var loadBtn = el('button', 'nt-hud-load', kind === 'lesson' ? '🚉 Открыть урок' : '🚉 Открыть курс');
+    loadBtn.type = 'button'; loadBtn.title = 'Открыть ' + (kind === 'lesson' ? 'урок' : 'курс') + ', стоящий у перрона (Enter)';
     hud.appendChild(prevBtn); hud.appendChild(station); hud.appendChild(nextBtn); hud.appendChild(loadBtn);
     yard.appendChild(hud); listEl.appendChild(yard);
 
@@ -9245,38 +9301,38 @@ app.innerHTML = '<div style="color:#ff2a6d;padding:20px;border:1px solid #ff2a6d
     }
     function updateHud() {
       wagons.forEach(function (w, i) { w.classList.toggle('focused', i === focusIndex); });
-      stName.textContent = titleOf(items[focusIndex]) || 'Курс';
+      stName.textContent = itemTitle(items[focusIndex], kind) || (kind === 'lesson' ? 'Урок' : 'Курс');
       stCount.textContent = (focusIndex + 1) + ' / ' + items.length;
       prevBtn.disabled = focusIndex <= 0; nextBtn.disabled = focusIndex >= items.length - 1;
-      loadBtn.disabled = !items[focusIndex].querySelector('.quiz-button');
+      loadBtn.disabled = !loadTarget(items[focusIndex], kind);
     }
     function centerOn(i, animate) {
       focusIndex = Math.max(0, Math.min(i, wagons.length - 1));
       var t = targetOffset(focusIndex); setOffset(t, animate, t - offset); updateHud();
-      mem.lastTitle = titleOf(items[focusIndex]);
+      mem[kind] = itemTitle(items[focusIndex], kind);
     }
     var startIdx = currentIndex;
-    if (mem.lastTitle) { for (var k = 0; k < items.length; k++) { if (titleOf(items[k]) === mem.lastTitle) { startIdx = k; break; } } }
-    var firstMount = !mem.lastTitle;
+    if (mem[kind]) { for (var k = 0; k < items.length; k++) { if (itemTitle(items[k], kind) === mem[kind]) { startIdx = k; break; } } }
+    var firstMount = !mem[kind];
     requestAnimationFrame(function () {
       if (viewport.clientWidth === 0) { updateHud(); return; }
       var startOff = targetOffset(startIdx); if (firstMount) startOff -= 150;
       setOffset(startOff, false, 0); updateHud();
       if (startIdx !== currentIndex || firstMount) { setTimeout(function () { centerOn(currentIndex, true); }, 80); }
-      else { focusIndex = currentIndex; updateHud(); mem.lastTitle = titleOf(items[focusIndex]); }
+      else { focusIndex = currentIndex; updateHud(); mem[kind] = itemTitle(items[focusIndex], kind); }
     });
     prevBtn.addEventListener('click', function () { centerOn(focusIndex - 1, true); });
     nextBtn.addEventListener('click', function () { centerOn(focusIndex + 1, true); });
-    loadBtn.addEventListener('click', function () { var orig = items[focusIndex].querySelector('.quiz-button'); if (orig) orig.click(); });
+    loadBtn.addEventListener('click', function () { var orig = loadTarget(items[focusIndex], kind); if (orig) orig.click(); });
     wagons.forEach(function (w, i) {
       w.addEventListener('click', function (e) { if (isInteractive(e.target)) return; centerOn(i, true); });
-      w.addEventListener('dblclick', function (e) { if (isInteractive(e.target)) return; var orig = items[i].querySelector('.quiz-button'); if (orig) orig.click(); });
+      w.addEventListener('dblclick', function (e) { if (isInteractive(e.target)) return; var orig = loadTarget(items[i], kind); if (orig) orig.click(); });
     });
     yard.addEventListener('keydown', function (e) {
       if (isInteractive(e.target)) return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); centerOn(focusIndex - 1, true); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); centerOn(focusIndex + 1, true); }
-      else if (e.key === 'Enter') { var orig = items[focusIndex].querySelector('.quiz-button'); if (orig) orig.click(); }
+      else if (e.key === 'Enter') { var orig = loadTarget(items[focusIndex], kind); if (orig) orig.click(); }
     });
     var drag = null;
     viewport.addEventListener('pointerdown', function (e) { if (isInteractive(e.target)) return; drag = { x: e.clientX, off: offset, moved: false }; try { viewport.setPointerCapture(e.pointerId); } catch (err) {} });
@@ -9308,44 +9364,60 @@ app.innerHTML = '<div style="color:#ff2a6d;padding:20px;border:1px solid #ff2a6d
     };
   }
 
-  function applyTrain(force) {
-    var list = document.getElementById('savedCoursesList');
-    if (!list) return;
-    var items = Array.prototype.slice.call(list.querySelectorAll('.saved-course-item'));
-    var st = list.__ntState;
-    if (items.length === 0) {
-      if (st) { if (st.cleanup) st.cleanup(); if (st.yard && st.yard.isConnected) st.yard.remove(); list.__ntState = null; }
-      var mb = list.querySelector(':scope > .nt-modebar'); if (mb) mb.remove();
-      list.classList.remove('nt-as-train');
-      return;
-    }
-    if (!force && st && st.first === items[0] && st.count === items.length && st.enabled === prefs.enabled && (!st.yard || st.yard.isConnected)) return;
-    applying = true;
-    try {
-      enhance(list, { enabled: prefs.enabled, onToggle: function (v) { prefs.enabled = v; savePrefs(); syncSwitches(); applyTrain(true); } });
-    } finally { applying = false; }
+  function applyKind(kind, force) {
+    var lists = kind === 'lesson'
+      ? Array.prototype.slice.call(document.querySelectorAll('.lessons-nav'))
+      : [document.getElementById('savedCoursesList')];
+    var itemSel = kind === 'lesson' ? '.lesson-btn' : '.saved-course-item';
+    lists.forEach(function (list) {
+      if (!list) return;
+      var items = Array.prototype.slice.call(list.querySelectorAll(itemSel));
+      var st = list.__ntState;
+      if (items.length === 0) {
+        if (st) { if (st.cleanup) st.cleanup(); if (st.yard && st.yard.isConnected) st.yard.remove(); list.__ntState = null; }
+        var mb = list.querySelector(':scope > .nt-modebar'); if (mb) mb.remove();
+        list.classList.remove('nt-as-train');
+        return;
+      }
+      if (!force && st && st.first === items[0] && st.count === items.length && st.enabled === prefs[kind] && (!st.yard || st.yard.isConnected)) return;
+      applying = true;
+      try {
+        enhance(list, { kind: kind, enabled: prefs[kind], onToggle: function (v) { prefs[kind] = v; savePrefs(); syncSwitches(); applyKind(kind, true); } });
+      } finally { applying = false; }
+    });
   }
 
   function syncSwitches() {
-    var cbs = document.querySelectorAll('.nt-train-switch input');
-    for (var i = 0; i < cbs.length; i++) cbs[i].checked = prefs.enabled;
+    var c = document.querySelectorAll('.nt-train-switch input');
+    for (var i = 0; i < c.length; i++) c[i].checked = prefs.course;
+    var l = document.querySelectorAll('.nt-lesson-switch input');
+    for (var j = 0; j < l.length; j++) l[j].checked = prefs.lesson;
   }
-  function ensureSettingsSwitch() {
+  function makeSwitch(kind, text) {
+    var label = document.createElement('label');
+    label.className = 'settings-switch ' + (kind === 'lesson' ? 'nt-lesson-switch' : 'nt-train-switch');
+    var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = prefs[kind];
+    cb.addEventListener('change', function () { prefs[kind] = this.checked; savePrefs(); syncSwitches(); applyKind(kind, true); });
+    var span = document.createElement('span'); span.textContent = text;
+    label.appendChild(cb); label.appendChild(span);
+    return label;
+  }
+  function ensureSettingsSwitches() {
     var modals = document.querySelectorAll('.settings-modal');
     for (var i = 0; i < modals.length; i++) {
       var m = modals[i];
-      if (m.__ntSwitch) continue;
       var panel = m.querySelector('.settings-panel');
       if (!panel) continue;
       var card = panel.querySelector('.settings-card');
       if (!card) continue;
-      var label = document.createElement('label'); label.className = 'settings-switch nt-train-switch';
-      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = prefs.enabled;
-      cb.addEventListener('change', function () { prefs.enabled = this.checked; savePrefs(); syncSwitches(); applyTrain(true); });
-      var span = document.createElement('span');
-      span.textContent = '🚂 Список курсов «поезд с вагонами»: каждый курс — вагон, выбранный вагон с анимацией подъезжает к перрону (центрируется)';
-      label.appendChild(cb); label.appendChild(span); card.appendChild(label);
-      m.__ntSwitch = cb;
+      if (!m.__ntSwitch) {
+        var cs = makeSwitch('course', '🚂 Список курсов «поезд с вагонами»: каждый курс — вагон, выбранный вагон с анимацией подъезжает к перрону (центрируется)');
+        card.appendChild(cs); m.__ntSwitch = cs.querySelector('input');
+      }
+      if (!m.__ntLessonSwitch) {
+        var ls = makeSwitch('lesson', '🚂 Список уроков «поезд с вагонами»: каждый урок — вагон, активный урок с анимацией подъезжает к перрону (центрируется)');
+        card.appendChild(ls); m.__ntLessonSwitch = ls.querySelector('input');
+      }
     }
     syncSwitches();
   }
@@ -9353,7 +9425,7 @@ app.innerHTML = '<div style="color:#ff2a6d;padding:20px;border:1px solid #ff2a6d
   var scheduled = false;
   function schedule() {
     if (scheduled) return; scheduled = true;
-    requestAnimationFrame(function () { scheduled = false; applyTrain(false); ensureSettingsSwitch(); });
+    requestAnimationFrame(function () { scheduled = false; applyKind('course', false); applyKind('lesson', false); ensureSettingsSwitches(); });
   }
   var observer = new MutationObserver(function () { if (applying) return; schedule(); });
   function start() {
@@ -9363,6 +9435,7 @@ app.innerHTML = '<div style="color:#ff2a6d;padding:20px;border:1px solid #ff2a6d
   start();
 })();
 </script>
+
 
 </body>
 </html>
