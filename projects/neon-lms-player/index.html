@@ -8989,5 +8989,380 @@ app.innerHTML = '<div style="color:#ff2a6d;padding:20px;border:1px solid #ff2a6d
 });
 })();
 </script>
+<!-- ═══════════════════════════════════════════════════════════════════════
+     NEON TRAIN · встраивание в оригинальный NEON LMS PLAYER
+     Единственное действие: вставьте этот блок в исходный файл плеера
+     непосредственно перед закрывающим тегом </body>. Больше ничего
+     менять не нужно — модуль сам подключается к плееру, добавляет
+     переключатель в «⚙ Настройки → Общие», быстрый тумблер над списком
+     и вид «поезд с вагонами» с анимацией центрирования выбранного курса.
+     Весь оригинальный функционал сохраняется без изменений: исходные
+     элементы курсов переносятся в вагоны вместе со всеми обработчиками.
+     ═══════════════════════════════════════════════════════════════════════ -->
+<style id="neon-train-styles">
+.nt-modebar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 10px; }
+.nt-mode-btn { padding: 7px 16px; border: 1px solid var(--cyan, #00f0ff); border-radius: 20px; background: rgba(0,240,255,0.08); color: var(--cyan, #00f0ff); cursor: pointer; font-family: inherit; font-size: 0.9em; transition: all .25s; white-space: nowrap; }
+.nt-mode-btn:hover { background: rgba(0,240,255,0.2); box-shadow: 0 0 12px rgba(0,240,255,0.4); transform: translateY(-2px); }
+.nt-mode-hint { color: var(--muted, #8b9bbf); font-size: 0.8em; line-height: 1.4; }
+.saved-courses-list.nt-as-train > .saved-course-item { display: none; }
+.nt-yard { position: relative; height: 400px; border-radius: 14px; overflow: hidden; border: 1px solid rgba(0,240,255,0.3); outline: none; background: linear-gradient(180deg, #05070f 0%, #0a1024 34%, #141b3a 62%, #1b2142 100%); box-shadow: 0 0 24px rgba(0,240,255,0.12), inset 0 0 60px rgba(0,0,0,0.5); --nt-shift: 0; }
+.nt-yard:focus-visible { box-shadow: 0 0 0 2px rgba(0,240,255,0.5), 0 0 24px rgba(0,240,255,0.2); }
+.nt-sky { position: absolute; left: 0; right: 0; top: 0; bottom: 70px; overflow: hidden; pointer-events: none; }
+.nt-stars { position: absolute; inset: 0; background-image: radial-gradient(1px 1px at 12% 18%, #fff 60%, transparent 61%), radial-gradient(1px 1px at 28% 42%, #9fd8ff 60%, transparent 61%), radial-gradient(1.5px 1.5px at 44% 12%, #fff 60%, transparent 61%), radial-gradient(1px 1px at 61% 30%, #ffd7f2 60%, transparent 61%), radial-gradient(1px 1px at 74% 16%, #fff 60%, transparent 61%), radial-gradient(1.5px 1.5px at 86% 38%, #9fd8ff 60%, transparent 61%), radial-gradient(1px 1px at 93% 10%, #fff 60%, transparent 61%), radial-gradient(1px 1px at 8% 52%, #9fd8ff 60%, transparent 61%), radial-gradient(1px 1px at 52% 50%, #fff 60%, transparent 61%); opacity: .8; animation: nt-twinkle 4s ease-in-out infinite alternate; transform: translateX(calc(var(--nt-shift) * 0.012px)); }
+@keyframes nt-twinkle { from { opacity: .45; } to { opacity: .95; } }
+.nt-moon { position: absolute; top: 22px; right: 60px; width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 34% 32%, #fffbe8, #ffe9a8 55%, #e8c96f); box-shadow: 0 0 30px rgba(255,225,150,0.5), 0 0 70px rgba(255,225,150,0.2); }
+.nt-moon::after { content: ''; position: absolute; top: 9px; left: 12px; width: 9px; height: 9px; border-radius: 50%; background: rgba(190,160,90,0.4); box-shadow: 16px 12px 0 -2px rgba(190,160,90,0.35), 4px 22px 0 -3px rgba(190,160,90,0.3); }
+.nt-clouds { position: absolute; left: -20%; right: -20%; height: 40px; opacity: .5; background: radial-gradient(60px 18px at 20% 60%, rgba(120,140,200,0.35), transparent 70%), radial-gradient(90px 22px at 55% 40%, rgba(120,140,200,0.3), transparent 70%), radial-gradient(70px 20px at 82% 65%, rgba(120,140,200,0.32), transparent 70%); animation: nt-drift 60s linear infinite; }
+.nt-clouds.c1 { top: 40px; }
+.nt-clouds.c2 { top: 90px; animation-duration: 90s; animation-direction: reverse; opacity: .35; }
+@keyframes nt-drift { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
+.nt-city { position: absolute; left: -10%; right: -10%; bottom: 0; height: 90px; opacity: .8; background: repeating-linear-gradient(90deg, #0d1230 0 26px, transparent 26px 34px, #101736 34px 70px, transparent 70px 82px, #0b102a 82px 118px, transparent 118px 130px); clip-path: polygon(0 100%, 0 55%, 4% 55%, 4% 30%, 8% 30%, 8% 62%, 13% 62%, 13% 22%, 17% 22%, 17% 48%, 22% 48%, 22% 36%, 27% 36%, 27% 66%, 33% 66%, 33% 18%, 36% 18%, 36% 44%, 42% 44%, 42% 58%, 48% 58%, 48% 28%, 53% 28%, 53% 50%, 59% 50%, 59% 34%, 64% 34%, 64% 64%, 70% 64%, 70% 24%, 74% 24%, 74% 46%, 80% 46%, 80% 60%, 86% 60%, 86% 32%, 91% 32%, 91% 54%, 96% 54%, 96% 40%, 100% 40%, 100% 100%); transform: translateX(calc(var(--nt-shift) * 0.05px)); }
+.nt-city::after { content: ''; position: absolute; inset: 0; background-image: radial-gradient(1.5px 2px at 6% 60%, rgba(255,215,0,0.8) 60%, transparent 61%), radial-gradient(1.5px 2px at 15% 40%, rgba(0,240,255,0.7) 60%, transparent 61%), radial-gradient(1.5px 2px at 34% 30%, rgba(255,215,0,0.7) 60%, transparent 61%), radial-gradient(1.5px 2px at 50% 42%, rgba(255,42,109,0.6) 60%, transparent 61%), radial-gradient(1.5px 2px at 72% 34%, rgba(255,215,0,0.7) 60%, transparent 61%), radial-gradient(1.5px 2px at 88% 44%, rgba(0,240,255,0.6) 60%, transparent 61%); }
+.nt-hills { position: absolute; left: -10%; right: -10%; bottom: 0; height: 46px; background: linear-gradient(180deg, #151b3d, #0e1330); clip-path: polygon(0 100%, 0 60%, 10% 30%, 20% 65%, 30% 25%, 42% 70%, 55% 35%, 68% 72%, 80% 30%, 90% 60%, 100% 40%, 100% 100%); transform: translateX(calc(var(--nt-shift) * 0.1px)); }
+.nt-viewport { position: absolute; left: 0; right: 0; top: 34px; bottom: 64px; overflow: hidden; cursor: grab; }
+.nt-yard.dragging .nt-viewport { cursor: grabbing; }
+.nt-convoy { position: absolute; left: 0; bottom: -8px; display: flex; align-items: flex-end; gap: 18px; will-change: transform; }
+.nt-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 70px; pointer-events: none; }
+.nt-ground::before { content: ''; position: absolute; left: 0; right: 0; top: -3px; height: 3px; background: linear-gradient(90deg, transparent, rgba(0,240,255,0.35), transparent); }
+.nt-ballast { position: absolute; inset: 0; background: radial-gradient(3px 2px at 12% 30%, rgba(90,100,140,0.5) 60%, transparent 61%), radial-gradient(2px 2px at 34% 60%, rgba(70,80,120,0.5) 60%, transparent 61%), radial-gradient(3px 2px at 58% 40%, rgba(90,100,140,0.45) 60%, transparent 61%), radial-gradient(2px 2px at 80% 65%, rgba(70,80,120,0.5) 60%, transparent 61%), linear-gradient(180deg, #1a2040 0%, #10152e 60%, #0a0e20 100%); background-size: 90px 40px, 70px 34px, 110px 46px, 80px 38px, 100% 100%; }
+.nt-sleepers { position: absolute; left: 0; right: 0; top: 12px; height: 34px; background: repeating-linear-gradient(90deg, #2a3158 0 14px, transparent 14px 34px); transform: skewX(-18deg); opacity: .9; }
+.nt-yard.rolling .nt-sleepers { animation: nt-sleep 0.5s linear infinite; }
+.nt-yard.rolling.reverse .nt-sleepers { animation-direction: reverse; }
+@keyframes nt-sleep { from { background-position-x: 0; } to { background-position-x: 34px; } }
+.nt-rail { position: absolute; left: 0; right: 0; height: 5px; border-radius: 2px; }
+.nt-rail.r1 { top: 14px; background: linear-gradient(180deg, #e8f4ff 0 1px, #9fb4d8 1px 3px, #5a6c92 3px); box-shadow: 0 0 8px rgba(0,240,255,0.35); }
+.nt-rail.r2 { top: 40px; background: linear-gradient(180deg, #c8d8f0 0 1px, #7a8cb0 1px 3px, #46567a 3px); opacity: .8; }
+.nt-fog { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: linear-gradient(180deg, transparent, rgba(0,240,255,0.06)); }
+.nt-platform { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); pointer-events: none; z-index: 5; text-align: center; }
+.nt-platform span { display: inline-block; padding: 2px 12px; font-size: 0.62em; letter-spacing: 3px; color: var(--cyan, #00f0ff); border: 1px solid rgba(0,240,255,0.4); border-radius: 10px; background: rgba(5,7,15,0.7); text-shadow: 0 0 8px rgba(0,240,255,0.6); }
+.nt-platform::after { content: ''; display: block; width: 2px; height: 26px; margin: 2px auto 0; background: repeating-linear-gradient(180deg, rgba(0,240,255,0.5) 0 4px, transparent 4px 8px); }
+.nt-loco { position: relative; width: 250px; height: 168px; flex: 0 0 auto; }
+.nt-loco::after { content: ''; position: absolute; left: -70px; bottom: -6px; width: 120px; height: 16px; background: radial-gradient(50% 100% at 50% 0%, rgba(255,215,0,0.28), transparent 70%); filter: blur(3px); pointer-events: none; }
+.nt-loco-boiler { position: absolute; left: 18px; bottom: 34px; width: 168px; height: 62px; border-radius: 30px 14px 8px 8px; background: linear-gradient(180deg, #3a4a7a 0%, #232c54 45%, #131a38 100%); border: 1px solid rgba(0,240,255,0.35); box-shadow: inset 0 6px 10px rgba(255,255,255,0.08), inset 0 -8px 12px rgba(0,0,0,0.5), 0 4px 14px rgba(0,0,0,0.5); }
+.nt-band { position: absolute; top: 0; bottom: 0; width: 6px; background: linear-gradient(180deg, rgba(0,240,255,0.7), rgba(0,240,255,0.2)); box-shadow: 0 0 8px rgba(0,240,255,0.4); }
+.nt-band.b1 { left: 44px; } .nt-band.b2 { left: 96px; }
+.nt-dome { position: absolute; top: -12px; left: 64px; width: 26px; height: 16px; border-radius: 12px 12px 0 0; background: linear-gradient(180deg, #4a5a8a, #232c54); border: 1px solid rgba(0,240,255,0.3); }
+.nt-chimney { position: absolute; top: -30px; left: 16px; width: 22px; height: 34px; background: linear-gradient(180deg, #2a3460, #131a38); border: 1px solid rgba(0,240,255,0.3); border-radius: 4px 4px 0 0; }
+.nt-chimney::before { content: ''; position: absolute; top: -6px; left: -5px; right: -5px; height: 8px; border-radius: 4px; background: linear-gradient(180deg, #ff2a6d, #8a1a44); box-shadow: 0 0 10px rgba(255,42,109,0.5); }
+.nt-loco-cab { position: absolute; right: 6px; bottom: 34px; width: 74px; height: 96px; background: linear-gradient(180deg, #2c3660 0%, #1a2244 60%, #10162e 100%); border: 1px solid rgba(0,240,255,0.35); border-radius: 8px 8px 4px 4px; box-shadow: inset 0 4px 8px rgba(255,255,255,0.06), 0 4px 14px rgba(0,0,0,0.5); }
+.nt-cab-roof { position: absolute; top: -8px; left: -6px; right: -6px; height: 10px; border-radius: 6px; background: linear-gradient(180deg, #3a4a7a, #1a2244); border: 1px solid rgba(0,240,255,0.3); }
+.nt-cab-window { position: absolute; top: 14px; left: 12px; right: 12px; height: 30px; border-radius: 5px; background: linear-gradient(135deg, rgba(0,240,255,0.5), rgba(185,103,255,0.35)); border: 1px solid rgba(0,240,255,0.5); box-shadow: inset 0 0 12px rgba(0,240,255,0.4), 0 0 10px rgba(0,240,255,0.3); }
+.nt-headlight { position: absolute; left: 6px; bottom: 62px; width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #fffbe8, #ffd700 60%, #b8860b); box-shadow: 0 0 14px rgba(255,215,0,0.9), 0 0 30px rgba(255,215,0,0.4); z-index: 3; }
+.nt-beam { position: absolute; top: -8px; left: -84px; width: 90px; height: 32px; background: linear-gradient(90deg, transparent, rgba(255,215,0,0.28)); clip-path: polygon(0 0, 100% 30%, 100% 70%, 0 100%); filter: blur(2px); animation: nt-beam 2.4s ease-in-out infinite alternate; }
+@keyframes nt-beam { from { opacity: .5; } to { opacity: 1; } }
+.nt-cowcatcher { position: absolute; left: -2px; bottom: 22px; width: 30px; height: 26px; background: repeating-linear-gradient(115deg, #ff2a6d 0 4px, #8a1a44 4px 8px); clip-path: polygon(100% 0, 100% 100%, 0 100%); border-radius: 0 0 0 6px; }
+.nt-loco-under { position: absolute; left: 10px; right: 8px; bottom: 0; height: 36px; }
+.nt-loco-label { position: absolute; left: 34px; bottom: 44px; font-size: 0.6em; letter-spacing: 2px; color: var(--cyan, #00f0ff); text-shadow: 0 0 8px rgba(0,240,255,0.7); font-weight: bold; }
+.nt-smoke { position: absolute; left: 26px; bottom: 150px; width: 30px; height: 30px; pointer-events: none; z-index: 4; }
+.nt-smoke i { position: absolute; left: 6px; bottom: 0; width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, rgba(200,215,255,0.7), rgba(120,140,200,0.25) 70%, transparent); opacity: 0; animation: nt-puff 3.2s ease-out infinite; }
+.nt-smoke i:nth-child(2) { animation-delay: .55s; } .nt-smoke i:nth-child(3) { animation-delay: 1.1s; }
+.nt-smoke i:nth-child(4) { animation-delay: 1.65s; } .nt-smoke i:nth-child(5) { animation-delay: 2.2s; } .nt-smoke i:nth-child(6) { animation-delay: 2.75s; }
+@keyframes nt-puff { 0% { opacity: 0; transform: translate(0,0) scale(.5); } 12% { opacity: .8; } 100% { opacity: 0; transform: translate(38px,-70px) scale(2.6); } }
+.nt-yard.rolling .nt-smoke i { animation-duration: 1.5s; }
+.nt-wheel { position: relative; width: 26px; height: 26px; border-radius: 50%; flex: 0 0 auto; background: radial-gradient(circle at 50% 50%, #0a0e1a 0 4px, #9fb4d8 4px 5px, transparent 5px), repeating-conic-gradient(#3a4a7a 0 18deg, #131a38 18deg 45deg), radial-gradient(circle, #232c54 0 60%, #0a0e1a 60%); border: 3px solid #5a6c92; box-shadow: 0 0 6px rgba(0,240,255,0.25), inset 0 0 4px rgba(0,0,0,0.6); }
+.nt-wheel.big { width: 34px; height: 34px; }
+.nt-wheel.small { width: 24px; height: 24px; }
+.nt-yard.rolling .nt-wheel { animation: nt-spin 0.55s linear infinite; }
+.nt-yard.rolling.reverse .nt-wheel { animation-direction: reverse; }
+@keyframes nt-spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+.nt-loco-under .nt-wheel { position: absolute; bottom: 0; }
+.nt-loco-under .w1 { left: 26px; } .nt-loco-under .w2 { left: 74px; } .nt-loco-under .w3 { left: 130px; bottom: 2px; }
+.nt-rod { position: absolute; left: 34px; bottom: 14px; width: 66px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #ffd700, #ff8c42); box-shadow: 0 0 6px rgba(255,215,0,0.5); transform-origin: 8px 50%; }
+.nt-yard.rolling .nt-rod { animation: nt-rod 0.55s linear infinite; }
+@keyframes nt-rod { 0% { transform: translate(0,0); } 25% { transform: translate(3px,-3px); } 50% { transform: translate(0,-6px); } 75% { transform: translate(-3px,-3px); } 100% { transform: translate(0,0); } }
+.nt-wagon { position: relative; width: 264px; flex: 0 0 auto; cursor: pointer; transition: filter .3s; }
+.nt-wagon:hover { filter: brightness(1.12); }
+.nt-wagon-roof { height: 12px; margin: 0 -4px; border-radius: 8px 8px 0 0; background: linear-gradient(180deg, #3a4a7a, #1a2244); border: 1px solid rgba(0,240,255,0.3); border-bottom: none; }
+.nt-wagon-body { position: relative; height: 150px; border-radius: 4px; background: repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0 6px, transparent 6px 14px), linear-gradient(180deg, #2c3660 0%, #1a2244 55%, #10162e 100%); border: 1px solid rgba(0,240,255,0.35); box-shadow: inset 0 4px 8px rgba(255,255,255,0.06), inset 0 -8px 14px rgba(0,0,0,0.5), 0 6px 16px rgba(0,0,0,0.5); padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+.nt-wagon-body::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .8; background: radial-gradient(1.5px 1.5px at 8px 8px, rgba(255,255,255,0.28) 60%, transparent 61%), radial-gradient(1.5px 1.5px at calc(100% - 8px) 8px, rgba(255,255,255,0.28) 60%, transparent 61%), radial-gradient(1.5px 1.5px at 8px calc(100% - 8px), rgba(255,255,255,0.22) 60%, transparent 61%), radial-gradient(1.5px 1.5px at calc(100% - 8px) calc(100% - 8px), rgba(255,255,255,0.22) 60%, transparent 61%); }
+.nt-wagon.current .nt-wagon-body { border-color: var(--green, #05ffa1); box-shadow: inset 0 4px 8px rgba(255,255,255,0.06), inset 0 -8px 14px rgba(0,0,0,0.5), 0 0 18px rgba(5,255,161,0.35); }
+.nt-wagon.focused .nt-wagon-body { border-color: var(--cyan, #00f0ff); box-shadow: inset 0 4px 8px rgba(255,255,255,0.06), inset 0 -8px 14px rgba(0,0,0,0.5), 0 0 22px rgba(0,240,255,0.45); }
+.nt-wagon-num { position: absolute; top: 4px; right: 8px; font-size: 0.62em; color: var(--muted, #8b9bbf); letter-spacing: 1px; font-family: 'Courier New', monospace; }
+.nt-wagon-window { height: 30px; border-radius: 5px; padding: 0 10px; display: flex; align-items: center; background: linear-gradient(135deg, rgba(0,240,255,0.28), rgba(185,103,255,0.22)); border: 1px solid rgba(0,240,255,0.45); box-shadow: inset 0 0 12px rgba(0,240,255,0.25); overflow: hidden; flex: 0 0 auto; }
+.nt-wagon-title { color: #fff; font-size: 0.82em; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 0 8px rgba(0,240,255,0.6); }
+.nt-wagon-under { display: flex; justify-content: space-between; padding: 2px 16px 0; height: 32px; }
+.nt-bogie { display: flex; gap: 8px; align-items: center; }
+.nt-coupler { position: absolute; right: -18px; bottom: 16px; width: 18px; height: 6px; background: linear-gradient(90deg, #5a6c92, #9fb4d8); border-radius: 3px; box-shadow: 0 0 4px rgba(0,0,0,0.5); }
+.nt-coupler::after { content: ''; position: absolute; right: -2px; top: -3px; width: 8px; height: 12px; border-radius: 3px; background: #5a6c92; }
+.nt-lamp { position: absolute; top: -6px; left: 12px; width: 10px; height: 10px; border-radius: 50%; background: var(--green, #05ffa1); box-shadow: 0 0 10px rgba(5,255,161,0.9); animation: nt-lamp 1.6s ease-in-out infinite alternate; }
+@keyframes nt-lamp { from { opacity: .5; } to { opacity: 1; } }
+.nt-yard.rolling .nt-wagon { animation: nt-bob 0.5s ease-in-out infinite; }
+.nt-yard.rolling .nt-wagon:nth-child(odd) { animation-delay: .12s; }
+@keyframes nt-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+.nt-cargo { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; }
+.nt-cargo .saved-course-item { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; align-content: start; width: 100%; margin: 0; padding: 4px 2px; border: none; background: transparent; box-shadow: none; }
+.nt-cargo .saved-course-item:hover { background: transparent; border: none; }
+.nt-cargo .course-name { grid-column: 1 / -1; min-width: 0; font-size: 0.72em; color: var(--muted, #8b9bbf); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.nt-cargo .course-name .current-badge { font-size: 0.9em; }
+.nt-cargo .saved-course-item .quiz-button { margin: 0; padding: 4px 6px; font-size: 0.72em; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nt-hud { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: 8px; padding: 5px 10px; max-width: 94%; background: rgba(5,7,15,0.82); border: 1px solid rgba(0,240,255,0.35); border-radius: 22px; backdrop-filter: blur(6px); box-shadow: 0 4px 18px rgba(0,0,0,0.5); }
+.nt-hud-btn { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(0,240,255,0.4); background: rgba(0,240,255,0.08); color: var(--cyan, #00f0ff); font-size: 1.1em; line-height: 1; cursor: pointer; transition: all .2s; flex: 0 0 auto; font-family: inherit; }
+.nt-hud-btn:hover:not(:disabled) { background: rgba(0,240,255,0.25); box-shadow: 0 0 10px rgba(0,240,255,0.5); }
+.nt-hud-btn:disabled { opacity: .3; cursor: not-allowed; }
+.nt-station { display: flex; flex-direction: column; align-items: center; min-width: 0; max-width: 220px; }
+.nt-station-name { color: #fff; font-size: 0.8em; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; text-shadow: 0 0 8px rgba(0,240,255,0.5); }
+.nt-station-count { color: var(--muted, #8b9bbf); font-size: 0.68em; font-family: 'Courier New', monospace; }
+.nt-hud-load { padding: 6px 14px; border-radius: 16px; border: 1px solid var(--green, #05ffa1); background: rgba(5,255,161,0.1); color: var(--green, #05ffa1); cursor: pointer; font-family: inherit; font-size: 0.78em; white-space: nowrap; transition: all .2s; flex: 0 0 auto; }
+.nt-hud-load:hover:not(:disabled) { background: rgba(5,255,161,0.25); box-shadow: 0 0 12px rgba(5,255,161,0.5); }
+.nt-hud-load:disabled { opacity: .4; cursor: not-allowed; }
+@media (max-width: 640px) {
+  .nt-yard { height: 360px; }
+  .nt-wagon { width: 224px; }
+  .nt-loco { width: 210px; }
+  .nt-station { max-width: 120px; }
+  .nt-hud-load { padding: 6px 10px; }
+  .nt-mode-hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nt-yard.rolling .nt-wheel, .nt-yard.rolling .nt-rod, .nt-yard.rolling .nt-wagon, .nt-yard.rolling .nt-sleepers { animation: none; }
+}
+</style>
+<script>
+(function () {
+  'use strict';
+  if (window.__neonTrainInstalled) return;
+  window.__neonTrainInstalled = true;
+
+  var STORE_KEY = 'lms_train_view_v1';
+  var prefs = { enabled: true };
+  try {
+    var sp = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if (sp && typeof sp === 'object') prefs.enabled = sp.enabled !== false;
+  } catch (e) {}
+  function savePrefs() { try { localStorage.setItem(STORE_KEY, JSON.stringify(prefs)); } catch (e) {} }
+
+  var reduced = false;
+  try { reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  var mem = { lastTitle: null };
+  var applying = false;
+
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function titleOf(item) { var nameEl = item.querySelector('.course-name'); if (!nameEl) return (item.textContent || '').replace(/\s+/g, ' ').trim(); var first = nameEl.querySelector('span'); var t = first ? first.textContent : nameEl.textContent; return (t || '').replace(/\s+/g, ' ').trim(); }
+  function isInteractive(node) { return node && node.closest && node.closest('button, a, input, select, textarea, label'); }
+
+  function buildLoco() {
+    var loco = el('div', 'nt-loco');
+    loco.innerHTML =
+      '<div class="nt-smoke"><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
+      '<div class="nt-loco-cab"><div class="nt-cab-window"></div><div class="nt-cab-roof"></div></div>' +
+      '<div class="nt-loco-boiler"><div class="nt-band b1"></div><div class="nt-band b2"></div><div class="nt-dome"></div><div class="nt-chimney"></div></div>' +
+      '<div class="nt-headlight"><div class="nt-beam"></div></div>' +
+      '<div class="nt-cowcatcher"></div>' +
+      '<div class="nt-loco-under"><div class="nt-wheel big w1"></div><div class="nt-wheel big w2"></div><div class="nt-wheel small w3"></div><div class="nt-rod"></div></div>' +
+      '<div class="nt-loco-label">NEON&nbsp;EXPRESS</div>';
+    return loco;
+  }
+
+  function buildWagon(item, i) {
+    var isCurrent = item.classList.contains('current');
+    var w = el('div', 'nt-wagon' + (isCurrent ? ' current' : ''));
+    w.dataset.index = String(i);
+    var roof = el('div', 'nt-wagon-roof');
+    var body = el('div', 'nt-wagon-body');
+    var num = el('div', 'nt-wagon-num', '№ ' + String(i + 1).padStart(2, '0'));
+    var win = el('div', 'nt-wagon-window');
+    var t = titleOf(item);
+    var titleSpan = el('span', 'nt-wagon-title'); titleSpan.textContent = t; win.appendChild(titleSpan); win.title = t;
+    var cargo = el('div', 'nt-cargo'); cargo.appendChild(item);
+    body.appendChild(num); body.appendChild(win); body.appendChild(cargo);
+    var under = el('div', 'nt-wagon-under');
+    under.innerHTML = '<div class="nt-bogie b1"><div class="nt-wheel"></div><div class="nt-wheel"></div></div><div class="nt-bogie b2"><div class="nt-wheel"></div><div class="nt-wheel"></div></div>';
+    var coupler = el('div', 'nt-coupler');
+    w.appendChild(roof); w.appendChild(body); w.appendChild(under); w.appendChild(coupler);
+    if (isCurrent) w.appendChild(el('div', 'nt-lamp'));
+    return w;
+  }
+
+  function enhance(listEl, opts) {
+    opts = opts || {};
+    var enabled = opts.enabled !== false;
+    var prev = listEl.__ntState;
+    if (prev) {
+      if (prev.cleanup) prev.cleanup();
+      if (prev.yard && prev.yard.isConnected) {
+        var old = prev.yard.querySelectorAll('.saved-course-item');
+        for (var oi = 0; oi < old.length; oi++) listEl.appendChild(old[oi]);
+        prev.yard.remove();
+      }
+      listEl.__ntState = null;
+    }
+    var oldBars = listEl.querySelectorAll(':scope > .nt-modebar');
+    for (var ob = 0; ob < oldBars.length; ob++) oldBars[ob].remove();
+
+    var items = Array.prototype.slice.call(listEl.querySelectorAll('.saved-course-item'));
+    var modebar = el('div', 'nt-modebar');
+    var modeBtn = el('button', 'nt-mode-btn', enabled ? '☰ Обычный список' : '🚂 Вид «поезд»');
+    modeBtn.type = 'button';
+    modeBtn.title = 'Переключить представление списка курсов (также доступно в ⚙ Настройки → Общие)';
+    modeBtn.addEventListener('click', function () { if (typeof opts.onToggle === 'function') opts.onToggle(!enabled); });
+    modebar.appendChild(modeBtn);
+    modebar.appendChild(el('span', 'nt-mode-hint', enabled ? 'Каждый вагон — отдельный курс. Клик по вагону подаёт его к перрону, двойной клик открывает курс.' : 'Классический список сохранённых курсов.'));
+    listEl.insertBefore(modebar, listEl.firstChild);
+
+    if (!enabled || items.length === 0) {
+      listEl.classList.remove('nt-as-train');
+      listEl.__ntState = { first: items[0] || null, count: items.length, enabled: enabled, yard: null, cleanup: null };
+      return;
+    }
+    listEl.classList.add('nt-as-train');
+
+    var yard = el('div', 'nt-yard'); yard.tabIndex = 0; yard.setAttribute('aria-label', 'Поезд курсов: каждый вагон — отдельный курс');
+    var sky = el('div', 'nt-sky');
+    sky.innerHTML = '<div class="nt-stars"></div><div class="nt-moon"></div><div class="nt-clouds c1"></div><div class="nt-clouds c2"></div><div class="nt-city"></div><div class="nt-hills"></div>';
+    yard.appendChild(sky);
+    var viewport = el('div', 'nt-viewport'); var convoy = el('div', 'nt-convoy'); viewport.appendChild(convoy); yard.appendChild(viewport);
+    var ground = el('div', 'nt-ground');
+    ground.innerHTML = '<div class="nt-ballast"></div><div class="nt-sleepers"></div><div class="nt-rail r1"></div><div class="nt-rail r2"></div><div class="nt-fog"></div>';
+    yard.appendChild(ground);
+    yard.appendChild(el('div', 'nt-platform', '<span>ПЕРРОН</span>'));
+    convoy.appendChild(buildLoco());
+    var wagons = []; var currentIndex = 0;
+    items.forEach(function (item, i) { if (item.classList.contains('current')) currentIndex = i; var wagon = buildWagon(item, i); convoy.appendChild(wagon); wagons.push(wagon); });
+
+    var hud = el('div', 'nt-hud');
+    var prevBtn = el('button', 'nt-hud-btn', '‹'); prevBtn.type = 'button'; prevBtn.title = 'Предыдущий вагон (←)';
+    var nextBtn = el('button', 'nt-hud-btn', '›'); nextBtn.type = 'button'; nextBtn.title = 'Следующий вагон (→)';
+    var station = el('div', 'nt-station'); var stName = el('span', 'nt-station-name'); var stCount = el('span', 'nt-station-count');
+    station.appendChild(stName); station.appendChild(stCount);
+    var loadBtn = el('button', 'nt-hud-load', '🚉 Открыть курс'); loadBtn.type = 'button'; loadBtn.title = 'Загрузить курс, стоящий у перрона (Enter)';
+    hud.appendChild(prevBtn); hud.appendChild(station); hud.appendChild(nextBtn); hud.appendChild(loadBtn);
+    yard.appendChild(hud); listEl.appendChild(yard);
+
+    var focusIndex = currentIndex; var offset = 0; var rollTimer = null;
+    function wagonCenter(i) { var w = wagons[i]; return w.offsetLeft + w.offsetWidth / 2; }
+    function targetOffset(i) { return viewport.clientWidth / 2 - wagonCenter(i); }
+    function setOffset(v, animate, dist) {
+      offset = v; var dur = 0;
+      if (animate && !reduced) dur = Math.max(600, Math.min(1800, Math.abs(dist) * 1.15));
+      convoy.style.transition = dur ? ('transform ' + dur + 'ms cubic-bezier(.22,.85,.28,1)') : 'none';
+      convoy.style.transform = 'translate3d(' + v + 'px,0,0)';
+      yard.style.setProperty('--nt-shift', String(-v));
+      if (dur) {
+        yard.classList.add('rolling'); yard.classList.toggle('reverse', dist < 0);
+        if (rollTimer) clearTimeout(rollTimer);
+        rollTimer = setTimeout(function () { yard.classList.remove('rolling'); }, dur + 80);
+      } else { yard.classList.remove('rolling'); }
+    }
+    function updateHud() {
+      wagons.forEach(function (w, i) { w.classList.toggle('focused', i === focusIndex); });
+      stName.textContent = titleOf(items[focusIndex]) || 'Курс';
+      stCount.textContent = (focusIndex + 1) + ' / ' + items.length;
+      prevBtn.disabled = focusIndex <= 0; nextBtn.disabled = focusIndex >= items.length - 1;
+      loadBtn.disabled = !items[focusIndex].querySelector('.quiz-button');
+    }
+    function centerOn(i, animate) {
+      focusIndex = Math.max(0, Math.min(i, wagons.length - 1));
+      var t = targetOffset(focusIndex); setOffset(t, animate, t - offset); updateHud();
+      mem.lastTitle = titleOf(items[focusIndex]);
+    }
+    var startIdx = currentIndex;
+    if (mem.lastTitle) { for (var k = 0; k < items.length; k++) { if (titleOf(items[k]) === mem.lastTitle) { startIdx = k; break; } } }
+    var firstMount = !mem.lastTitle;
+    requestAnimationFrame(function () {
+      if (viewport.clientWidth === 0) { updateHud(); return; }
+      var startOff = targetOffset(startIdx); if (firstMount) startOff -= 150;
+      setOffset(startOff, false, 0); updateHud();
+      if (startIdx !== currentIndex || firstMount) { setTimeout(function () { centerOn(currentIndex, true); }, 80); }
+      else { focusIndex = currentIndex; updateHud(); mem.lastTitle = titleOf(items[focusIndex]); }
+    });
+    prevBtn.addEventListener('click', function () { centerOn(focusIndex - 1, true); });
+    nextBtn.addEventListener('click', function () { centerOn(focusIndex + 1, true); });
+    loadBtn.addEventListener('click', function () { var orig = items[focusIndex].querySelector('.quiz-button'); if (orig) orig.click(); });
+    wagons.forEach(function (w, i) {
+      w.addEventListener('click', function (e) { if (isInteractive(e.target)) return; centerOn(i, true); });
+      w.addEventListener('dblclick', function (e) { if (isInteractive(e.target)) return; var orig = items[i].querySelector('.quiz-button'); if (orig) orig.click(); });
+    });
+    yard.addEventListener('keydown', function (e) {
+      if (isInteractive(e.target)) return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); centerOn(focusIndex - 1, true); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); centerOn(focusIndex + 1, true); }
+      else if (e.key === 'Enter') { var orig = items[focusIndex].querySelector('.quiz-button'); if (orig) orig.click(); }
+    });
+    var drag = null;
+    viewport.addEventListener('pointerdown', function (e) { if (isInteractive(e.target)) return; drag = { x: e.clientX, off: offset, moved: false }; try { viewport.setPointerCapture(e.pointerId); } catch (err) {} });
+    viewport.addEventListener('pointermove', function (e) {
+      if (!drag) return; var dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) < 5) return;
+      drag.moved = true; yard.classList.add('dragging'); yard.classList.add('rolling'); yard.classList.toggle('reverse', dx < 0);
+      setOffset(drag.off + dx, false, 0);
+    });
+    function endDrag() {
+      if (!drag) return; var moved = drag.moved; drag = null; yard.classList.remove('dragging');
+      if (moved) { var best = 0, bd = Infinity; for (var i = 0; i < wagons.length; i++) { var d = Math.abs(targetOffset(i) - offset); if (d < bd) { bd = d; best = i; } } centerOn(best, true); }
+      else { yard.classList.remove('rolling'); }
+    }
+    viewport.addEventListener('pointerup', endDrag); viewport.addEventListener('pointercancel', endDrag);
+    var wheelLock = 0;
+    viewport.addEventListener('wheel', function (e) {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) {
+        e.preventDefault(); var now = Date.now(); if (now - wheelLock < 350) return; wheelLock = now;
+        var d = e.deltaX || e.deltaY; centerOn(focusIndex + (d > 0 ? 1 : -1), true);
+      }
+    }, { passive: false });
+    function onResize() { if (!document.body.contains(yard)) return; if (viewport.clientWidth === 0) return; setOffset(targetOffset(focusIndex), false, 0); updateHud(); }
+    window.addEventListener('resize', onResize);
+    var ro = null; if (window.ResizeObserver) { ro = new ResizeObserver(onResize); ro.observe(viewport); }
+    listEl.__ntState = {
+      first: items[0], count: items.length, enabled: enabled, yard: yard,
+      cleanup: function () { window.removeEventListener('resize', onResize); if (ro) ro.disconnect(); if (rollTimer) clearTimeout(rollTimer); }
+    };
+  }
+
+  function applyTrain(force) {
+    var list = document.getElementById('savedCoursesList');
+    if (!list) return;
+    var items = Array.prototype.slice.call(list.querySelectorAll('.saved-course-item'));
+    var st = list.__ntState;
+    if (items.length === 0) {
+      if (st) { if (st.cleanup) st.cleanup(); if (st.yard && st.yard.isConnected) st.yard.remove(); list.__ntState = null; }
+      var mb = list.querySelector(':scope > .nt-modebar'); if (mb) mb.remove();
+      list.classList.remove('nt-as-train');
+      return;
+    }
+    if (!force && st && st.first === items[0] && st.count === items.length && st.enabled === prefs.enabled && (!st.yard || st.yard.isConnected)) return;
+    applying = true;
+    try {
+      enhance(list, { enabled: prefs.enabled, onToggle: function (v) { prefs.enabled = v; savePrefs(); syncSwitches(); applyTrain(true); } });
+    } finally { applying = false; }
+  }
+
+  function syncSwitches() {
+    var cbs = document.querySelectorAll('.nt-train-switch input');
+    for (var i = 0; i < cbs.length; i++) cbs[i].checked = prefs.enabled;
+  }
+  function ensureSettingsSwitch() {
+    var modals = document.querySelectorAll('.settings-modal');
+    for (var i = 0; i < modals.length; i++) {
+      var m = modals[i];
+      if (m.__ntSwitch) continue;
+      var panel = m.querySelector('.settings-panel');
+      if (!panel) continue;
+      var card = panel.querySelector('.settings-card');
+      if (!card) continue;
+      var label = document.createElement('label'); label.className = 'settings-switch nt-train-switch';
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = prefs.enabled;
+      cb.addEventListener('change', function () { prefs.enabled = this.checked; savePrefs(); syncSwitches(); applyTrain(true); });
+      var span = document.createElement('span');
+      span.textContent = '🚂 Список курсов «поезд с вагонами»: каждый курс — вагон, выбранный вагон с анимацией подъезжает к перрону (центрируется)';
+      label.appendChild(cb); label.appendChild(span); card.appendChild(label);
+      m.__ntSwitch = cb;
+    }
+    syncSwitches();
+  }
+
+  var scheduled = false;
+  function schedule() {
+    if (scheduled) return; scheduled = true;
+    requestAnimationFrame(function () { scheduled = false; applyTrain(false); ensureSettingsSwitch(); });
+  }
+  var observer = new MutationObserver(function () { if (applying) return; schedule(); });
+  function start() {
+    if (document.body) { observer.observe(document.body, { childList: true, subtree: true }); schedule(); }
+    else { document.addEventListener('DOMContentLoaded', start); }
+  }
+  start();
+})();
+</script>
+
 </body>
 </html>
