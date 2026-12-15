@@ -1309,7 +1309,7 @@ const info = h('div', { class: 'app-info' });
 info.appendChild(h('div', { class: 'app-name', textContent: 'NEON LMS PLAYER' }));
 info.appendChild(h('div', { class: 'app-description', textContent: 'Интерактивная платформа для создания и прохождения образовательных курсов' }));
 header.appendChild(info);
-header.appendChild(h('span', { class: 'app-version', textContent: 'v1.18.1' }));
+header.appendChild(h('span', { class: 'app-version', textContent: 'v1.19.1' }));
 return header;
 }
 function renderCourseHeader() {
@@ -8982,17 +8982,6 @@ alert('Ошибка автозагрузки курса: ' + err.message);
 }
 }
 
-<!-- ═══════════════════════════════════════════════════════════════════════
-     NEON LESSON MANAGER v1 · управление уроками для NEON LMS PLAYER
-     Единственное действие: вставьте этот код ВНУТРЬ существующего
-     <script> приложения — найдите строку  init().catch(e => {  (в самом
-     конце скрипта) и вставьте блок НЕПОСРЕДСТВЕННО ПЕРЕД ней.
-     Ничего больше менять не нужно. Появятся: панель «Управление уроками»,
-     добавление / редактирование / удаление / дублирование уроков,
-     перетаскивание за ⠿ и кнопки ↑/↓ для порядка, отмена опасных действий.
-     Используются родные функции плеера (persistCourse, showLesson и др.),
-     поэтому весь остальной функционал сохраняется без изменений.
-     ═══════════════════════════════════════════════════════════════════════ -->
 (function () {
   'use strict';
   if (typeof course === 'undefined' || typeof persistCourse !== 'function' || typeof renderLessonsNav !== 'function') {
