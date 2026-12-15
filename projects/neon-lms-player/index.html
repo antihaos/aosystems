@@ -8981,6 +8981,460 @@ alert('Ошибка автозагрузки курса: ' + err.message);
 }
 }
 }
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     NEON LESSON MANAGER v1 · управление уроками для NEON LMS PLAYER
+     Единственное действие: вставьте этот код ВНУТРЬ существующего
+     <script> приложения — найдите строку  init().catch(e => {  (в самом
+     конце скрипта) и вставьте блок НЕПОСРЕДСТВЕННО ПЕРЕД ней.
+     Ничего больше менять не нужно. Появятся: панель «Управление уроками»,
+     добавление / редактирование / удаление / дублирование уроков,
+     перетаскивание за ⠿ и кнопки ↑/↓ для порядка, отмена опасных действий.
+     Используются родные функции плеера (persistCourse, showLesson и др.),
+     поэтому весь остальной функционал сохраняется без изменений.
+     ═══════════════════════════════════════════════════════════════════════ -->
+(function () {
+  'use strict';
+  if (typeof course === 'undefined' || typeof persistCourse !== 'function' || typeof renderLessonsNav !== 'function') {
+    var warn = document.createElement('div');
+    warn.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:99999;max-width:340px;padding:12px 14px;background:#111627;border:1px solid #ff2a6d;color:#d5e5ff;border-radius:8px;font:13px/1.5 "Segoe UI",sans-serif;box-shadow:0 0 18px rgba(255,42,109,.4)';
+    warn.textContent = '⚠ NEON LESSON MANAGER вставлен не туда. Поместите этот код ВНУТРЬ скрипта приложения, прямо перед строкой init().catch(e => {';
+    document.body.appendChild(warn);
+    setTimeout(function(){ warn.remove(); }, 12000);
+    return;
+  }
+  if (window.__neonLessonManager) return;
+  window.__neonLessonManager = true;
+
+  var lmOpen = false;
+
+  var style = document.createElement('style');
+  style.id = 'neon-lesson-manager-styles';
+  style.textContent = [
+    '.lm-wrap{margin:20px 0}',
+    '.lm-wrap .lessons-nav{margin:10px 0 0}',
+    '.lm-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:var(--panel);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow)}',
+    '.lm-count{color:var(--cyan);font-weight:bold;font-size:.92em;text-shadow:0 0 8px rgba(0,240,255,.4);margin-right:auto}',
+    '.lm-btn{padding:7px 14px;border:1px solid var(--cyan);color:var(--cyan);background:rgba(0,240,255,.08);border-radius:6px;cursor:pointer;font-family:inherit;font-size:.86em;transition:all .25s;white-space:nowrap}',
+    '.lm-btn:hover{background:rgba(0,240,255,.2);box-shadow:0 0 10px rgba(0,240,255,.35);transform:translateY(-1px)}',
+    '.lm-btn.green{border-color:var(--green);color:var(--green);background:rgba(5,255,161,.08)}',
+    '.lm-btn.green:hover{background:rgba(5,255,161,.2);box-shadow:0 0 10px rgba(5,255,161,.35)}',
+    '.lm-btn.active{background:rgba(0,240,255,.22);box-shadow:0 0 12px rgba(0,240,255,.4)}',
+    '.lm-panel{margin-top:10px;background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);overflow:hidden;animation:lmIn .25s ease}',
+    '@keyframes lmIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}',
+    '.lm-panel-head{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);background:linear-gradient(90deg,rgba(0,240,255,.08),rgba(185,103,255,.06))}',
+    '.lm-panel-head .lm-h{color:#fff;font-weight:bold;font-size:.95em;text-shadow:0 0 8px rgba(0,240,255,.4)}',
+    '.lm-panel-head .lm-hint{color:var(--muted);font-size:.76em;flex:1;min-width:120px}',
+    '.lm-x{background:none;border:none;color:var(--muted);font-size:1.3em;cursor:pointer;line-height:1;padding:2px 6px;transition:color .2s}',
+    '.lm-x:hover{color:var(--pink)}',
+    '.lm-rows{max-height:340px;overflow-y:auto;padding:8px}',
+    '.lm-rows::-webkit-scrollbar{width:10px}',
+    '.lm-rows::-webkit-scrollbar-track{background:#0a0e1a;border-radius:6px}',
+    '.lm-rows::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--cyan),var(--purple));border-radius:6px;border:2px solid #0a0e1a}',
+    '.lm-rows::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--pink),var(--purple))}',
+    '.lm-row{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:5px 0;border:1px solid var(--border);border-radius:8px;background:rgba(255,255,255,.02);transition:border-color .2s,box-shadow .2s,background .2s;cursor:default}',
+    '.lm-row:hover{border-color:var(--cyan);background:rgba(0,240,255,.04)}',
+    '.lm-row.current{border-color:var(--cyan);background:rgba(0,240,255,.08);box-shadow:0 0 10px rgba(0,240,255,.2)}',
+    '.lm-row.dragging{opacity:.45;border-style:dashed}',
+    '.lm-row.drop-above{box-shadow:0 -3px 0 0 var(--green)}',
+    '.lm-row.drop-below{box-shadow:0 3px 0 0 var(--green)}',
+    '.lm-grip{cursor:grab;color:var(--muted);font-size:1.1em;padding:2px 4px;user-select:none;flex:0 0 auto;transition:color .2s}',
+    '.lm-grip:hover{color:var(--cyan)}',
+    '.lm-grip:active{cursor:grabbing}',
+    '.lm-num{font-family:"Courier New",monospace;color:var(--purple);font-weight:bold;font-size:.85em;min-width:24px;text-align:center;flex:0 0 auto}',
+    '.lm-info{flex:1;min-width:0;cursor:pointer}',
+    '.lm-title{color:var(--text);font-size:.92em;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.lm-row.current .lm-title{color:#fff;text-shadow:0 0 8px rgba(0,240,255,.4)}',
+    '.lm-meta{color:var(--muted);font-size:.72em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.lm-meta .done{color:var(--green)}',
+    '.lm-actions{display:flex;gap:4px;flex:0 0 auto;flex-wrap:wrap;justify-content:flex-end}',
+    '.lm-act{width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid var(--border);color:var(--cyan);border-radius:5px;cursor:pointer;font-size:.82em;line-height:1;padding:0;transition:all .2s;font-family:inherit}',
+    '.lm-act:hover:not(:disabled){background:rgba(0,240,255,.15);box-shadow:0 0 8px rgba(0,240,255,.35);transform:translateY(-1px)}',
+    '.lm-act:disabled{opacity:.3;cursor:not-allowed}',
+    '.lm-act.danger{color:var(--pink);border-color:rgba(255,42,109,.5)}',
+    '.lm-act.danger:hover:not(:disabled){background:rgba(255,42,109,.15);box-shadow:0 0 8px rgba(255,42,109,.4)}',
+    '.lm-add-bottom{display:block;width:calc(100% - 16px);margin:8px;padding:9px;border:1px dashed var(--border);background:transparent;color:var(--muted);border-radius:8px;cursor:pointer;font-family:inherit;font-size:.9em;transition:all .25s}',
+    '.lm-add-bottom:hover{color:var(--green);border-color:var(--green);background:rgba(5,255,161,.05);box-shadow:0 0 10px rgba(5,255,161,.2)}',
+    '.lm-empty{color:var(--muted);font-size:.88em;padding:14px;text-align:center}',
+    '.lm-form-err{color:var(--pink);font-size:.82em;min-height:1.2em;margin-top:4px}',
+    '.lm-del-info{color:var(--text);font-size:.9em;line-height:1.6;margin:8px 0}',
+    '.lm-del-info b{color:#fff}',
+    '.lm-check{display:flex;align-items:center;gap:8px;font-size:.86em;color:var(--text);cursor:pointer;margin:8px 0}',
+    '.lm-check input{width:16px;height:16px;accent-color:var(--pink);cursor:pointer}',
+    '#lm-toasts{position:fixed;right:18px;bottom:18px;z-index:99998;display:flex;flex-direction:column;gap:10px;max-width:340px}',
+    '.lm-toast{display:flex;align-items:center;gap:10px;padding:11px 14px;background:rgba(17,22,39,.96);border:1px solid var(--cyan);border-radius:9px;color:var(--text);font-size:.86em;box-shadow:0 6px 22px rgba(0,0,0,.5),0 0 14px rgba(0,240,255,.2);animation:lmToastIn .3s ease;backdrop-filter:blur(6px)}',
+    '.lm-toast.green{border-color:var(--green)}',
+    '.lm-toast.pink{border-color:var(--pink)}',
+    '.lm-toast .lm-undo{margin-left:auto;padding:4px 12px;border:1px solid var(--cyan);color:var(--cyan);background:transparent;border-radius:12px;cursor:pointer;font-family:inherit;font-size:.85em;white-space:nowrap}',
+    '.lm-toast .lm-undo:hover{background:rgba(0,240,255,.15)}',
+    '.lm-toast.out{animation:lmToastOut .3s ease forwards}',
+    '@keyframes lmToastIn{from{transform:translateX(30px);opacity:0}to{transform:translateX(0);opacity:1}}',
+    '@keyframes lmToastOut{to{transform:translateX(30px);opacity:0}}',
+    '@media (max-width:600px){.lm-row{flex-wrap:wrap}.lm-actions{width:100%;justify-content:flex-start}.lm-panel-head .lm-hint{display:none}#lm-toasts{right:12px;left:12px;max-width:none}}'
+  ].join('\n');
+  document.head.appendChild(style);
+
+  function toastBox() {
+    var box = document.getElementById('lm-toasts');
+    if (!box) { box = document.createElement('div'); box.id = 'lm-toasts'; document.body.appendChild(box); }
+    return box;
+  }
+  function lmToast(msg, opts) {
+    opts = opts || {};
+    var box = toastBox();
+    var t = document.createElement('div');
+    t.className = 'lm-toast' + (opts.kind ? ' ' + opts.kind : '');
+    var span = document.createElement('span'); span.textContent = msg; t.appendChild(span);
+    var timer = setTimeout(dismiss, opts.undo ? 7000 : 3200);
+    if (opts.undo) {
+      var b = document.createElement('button'); b.className = 'lm-undo'; b.type = 'button'; b.textContent = 'Отменить';
+      b.addEventListener('click', function () { clearTimeout(timer); opts.undo(); dismiss(); });
+      t.appendChild(b);
+    }
+    box.appendChild(t);
+    function dismiss() { clearTimeout(timer); t.classList.add('out'); setTimeout(function () { t.remove(); }, 300); }
+  }
+
+  function deepCopy(v) { return JSON.parse(JSON.stringify(v)); }
+  function progressKey() { return getCourseKey(course); }
+  function saveProgressLS() { try { localStorage.setItem('lms_course_progress', JSON.stringify(courseProgress)); } catch (e) {} }
+  function uniqueLessonId(base) {
+    var id = base, n = 2;
+    while (course.lessons.some(function (l) { return l.id === id; })) { id = base + '-' + n; n++; }
+    return id;
+  }
+  function nextLessonId() {
+    var maxN = 0;
+    course.lessons.forEach(function (l) {
+      var m = String(l.id || '').match(/^lesson-(\d+)$/);
+      if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
+    });
+    return uniqueLessonId('lesson-' + (maxN + 1));
+  }
+  function snapshot() {
+    return {
+      lessons: deepCopy(course.lessons),
+      progress: (courseProgress[progressKey()] || []).slice(),
+      canvases: deepCopy(getCourseCanvases()),
+      current: currentLessonId
+    };
+  }
+  function restoreSnapshot(snap) {
+    course.lessons = snap.lessons;
+    courseProgress[progressKey()] = snap.progress.slice();
+    saveProgressLS();
+    completedLessons = new Set(courseProgress[progressKey()] || []);
+    course.meta.canvases = snap.canvases;
+    currentLessonId = snap.current;
+    lmCommit();
+  }
+  function lmCommit() {
+    return Promise.resolve(persistCourse()).catch(function (e) {
+      lmToast('✖ Ошибка сохранения: ' + (e && e.message ? e.message : e), { kind: 'pink' });
+    }).then(function () {
+      if (currentLessonId && course.lessons.some(function (l) { return l.id === currentLessonId; })) {
+        showLesson(currentLessonId);
+      } else {
+        currentLessonId = null;
+        renderInitialState();
+      }
+    });
+  }
+
+  function openLessonForm(existing, index) {
+    var isEdit = !!existing;
+    var overlay = h('div', { class: 'modal-overlay' });
+    var content = h('div', { class: 'modal-content settings-modal', style: 'max-width:560px;' });
+    var closeBtn = h('button', { class: 'modal-close', type: 'button', textContent: '×' });
+    closeBtn.addEventListener('click', function () { overlay.remove(); });
+    content.appendChild(closeBtn);
+    content.appendChild(h('h3', { class: 'heading', textContent: isEdit ? '✎ Редактирование урока' : '＋ Новый урок' }));
+    content.appendChild(h('p', { class: 'settings-note', textContent: isEdit ? 'Изменение id автоматически обновит прогресс и привязки холстов.' : 'Урок будет добавлен в конец списка. Порядок можно изменить в панели управления.' }));
+
+    var titleField = h('div', { class: 'pg-field' });
+    titleField.appendChild(h('label', { textContent: 'Название урока *' }));
+    var titleInput = h('input', { type: 'text', placeholder: 'Например: Законы Кирхгофа' });
+    titleInput.value = isEdit ? (existing.title || '') : '';
+    titleField.appendChild(titleInput);
+    content.appendChild(titleField);
+
+    var idField = h('div', { class: 'pg-field' });
+    idField.appendChild(h('label', { textContent: 'Идентификатор (id) *' }));
+    var idInput = h('input', { type: 'text', spellcheck: 'false' });
+    idInput.value = isEdit ? (existing.id || '') : nextLessonId();
+    idField.appendChild(idInput);
+    content.appendChild(idField);
+
+    var descField = h('div', { class: 'pg-field' });
+    descField.appendChild(h('label', { textContent: 'Описание' }));
+    var descInput = h('textarea', { class: 'extra', placeholder: 'Краткое описание урока' });
+    descInput.value = isEdit ? (existing.description || '') : '';
+    descField.appendChild(descInput);
+    content.appendChild(descField);
+
+    var tplSelect = null;
+    if (!isEdit) {
+      var tplField = h('div', { class: 'pg-field' });
+      tplField.appendChild(h('label', { textContent: 'Стартовое содержимое' }));
+      tplSelect = h('select');
+      tplSelect.appendChild(h('option', { value: 'empty', textContent: 'Пустой урок' }));
+      tplSelect.appendChild(h('option', { value: 'text', textContent: 'Текстовый блок' }));
+      tplSelect.appendChild(h('option', { value: 'section', textContent: 'Секция с текстом' }));
+      tplField.appendChild(tplSelect);
+      content.appendChild(tplField);
+    }
+
+    var err = h('div', { class: 'lm-form-err' });
+    content.appendChild(err);
+    var btnRow = h('div', { class: 'settings-actions', style: 'margin-top:12px;' });
+    var saveBtn = h('button', { class: 'quiz-button', type: 'button', textContent: isEdit ? '💾 Сохранить' : '＋ Добавить урок' });
+    var cancelBtn = h('button', { class: 'quiz-button', type: 'button', textContent: 'Отмена' });
+    cancelBtn.addEventListener('click', function () { overlay.remove(); });
+    btnRow.appendChild(saveBtn); btnRow.appendChild(cancelBtn);
+    content.appendChild(btnRow);
+    overlay.appendChild(content);
+    document.body.appendChild(overlay);
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) overlay.remove(); });
+    setTimeout(function () { titleInput.focus(); }, 30);
+
+    saveBtn.addEventListener('click', function () {
+      var title = titleInput.value.trim();
+      var id = idInput.value.trim();
+      var desc = descInput.value.trim();
+      if (!title) { err.textContent = 'Укажите название урока.'; titleInput.focus(); return; }
+      if (!id) { err.textContent = 'Укажите идентификатор (id).'; idInput.focus(); return; }
+      var clash = course.lessons.some(function (l, i) { return l.id === id && (!isEdit || i !== index); });
+      if (clash) { err.textContent = 'Урок с id «' + id + '» уже существует.'; idInput.focus(); return; }
+      err.textContent = '';
+      if (isEdit) {
+        var oldId = existing.id;
+        existing.title = title;
+        existing.description = desc;
+        if (id !== oldId) {
+          existing.id = id;
+          var key = progressKey();
+          var arr = courseProgress[key] || [];
+          courseProgress[key] = arr.map(function (x) { return x === oldId ? id : x; });
+          saveProgressLS();
+          if (completedLessons.has(oldId)) { completedLessons.delete(oldId); completedLessons.add(id); }
+          getCourseCanvases().forEach(function (c) {
+            if (c.lessonId === oldId) c.lessonId = id;
+            if (typeof c.blockId === 'string' && c.blockId.indexOf('b:' + oldId + '#') === 0) c.blockId = 'b:' + id + '#' + c.blockId.slice(('b:' + oldId + '#').length);
+          });
+          if (currentLessonId === oldId) currentLessonId = id;
+        }
+        overlay.remove();
+        lmCommit().then(function () { lmToast('✔ Урок обновлён: ' + title, { kind: 'green' }); });
+      } else {
+        var blocks = [];
+        var tpl = tplSelect ? tplSelect.value : 'empty';
+        if (tpl === 'text') blocks = [{ type: 'text', text: 'Новый текст блока. Отредактируйте меня.' }];
+        else if (tpl === 'section') blocks = [{ type: 'section', title: 'Введение', children: [{ type: 'text', text: 'Текст раздела.' }] }];
+        course.lessons.push({ id: id, title: title, description: desc, blocks: blocks });
+        overlay.remove();
+        lmCommit().then(function () { lmToast('＋ Урок добавлен: ' + title, { kind: 'green' }); });
+      }
+    });
+  }
+
+  function openDeleteConfirm(lesson, index) {
+    var bound = getCourseCanvases().filter(function (c) { return c.lessonId === lesson.id; });
+    var overlay = h('div', { class: 'modal-overlay' });
+    var content = h('div', { class: 'modal-content', style: 'max-width:480px;' });
+    var closeBtn = h('button', { class: 'modal-close', type: 'button', textContent: '×' });
+    closeBtn.addEventListener('click', function () { overlay.remove(); });
+    content.appendChild(closeBtn);
+    content.appendChild(h('h3', { class: 'heading', textContent: '🗑 Удалить урок?' }));
+    var info = h('div', { class: 'lm-del-info' });
+    info.appendChild(h('div', { textContent: 'Урок: «' + (lesson.title || lesson.id) + '»' }));
+    info.appendChild(h('div', { textContent: 'Блоков: ' + (Array.isArray(lesson.blocks) ? lesson.blocks.length : 0) + ' · связанных холстов: ' + bound.length }));
+    info.appendChild(h('div', { style: 'color:var(--muted);font-size:.85em;', textContent: 'Отметка о прохождении этого урока будет удалена. Действие можно отменить сразу после удаления.' }));
+    content.appendChild(info);
+    var cb = null;
+    if (bound.length > 0) {
+      var cbRow = h('label', { class: 'lm-check' });
+      cb = h('input', { type: 'checkbox' }); cb.checked = true;
+      cbRow.appendChild(cb);
+      cbRow.appendChild(h('span', { textContent: 'Удалить связанные холсты (' + bound.length + ') вместе с уроком' }));
+      content.appendChild(cbRow);
+    }
+    var btnRow = h('div', { class: 'settings-actions', style: 'margin-top:12px;' });
+    var delBtn = h('button', { class: 'quiz-button', type: 'button', textContent: '🗑 Удалить', style: 'background:rgba(255,42,109,.1);border-color:var(--pink);color:var(--pink);' });
+    var cancelBtn = h('button', { class: 'quiz-button', type: 'button', textContent: 'Отмена' });
+    cancelBtn.addEventListener('click', function () { overlay.remove(); });
+    btnRow.appendChild(delBtn); btnRow.appendChild(cancelBtn);
+    content.appendChild(btnRow);
+    overlay.appendChild(content);
+    document.body.appendChild(overlay);
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) overlay.remove(); });
+    delBtn.addEventListener('click', function () {
+      var snap = snapshot();
+      course.lessons.splice(index, 1);
+      var key = progressKey();
+      courseProgress[key] = (courseProgress[key] || []).filter(function (x) { return x !== lesson.id; });
+      saveProgressLS();
+      completedLessons.delete(lesson.id);
+      var removeCv = cb ? cb.checked : false;
+      var kept = [];
+      getCourseCanvases().forEach(function (c) {
+        if (c.lessonId === lesson.id) {
+          if (removeCv) return;
+          c.lessonId = null; c.blockId = null;
+        }
+        kept.push(c);
+      });
+      course.meta.canvases = kept;
+      if (currentLessonId === lesson.id) currentLessonId = null;
+      overlay.remove();
+      lmCommit().then(function () {
+        lmToast('🗑 Урок удалён: ' + (lesson.title || lesson.id), { kind: 'pink', undo: function () { restoreSnapshot(snap); lmToast('⟲ Удаление отменено', { kind: 'green' }); } });
+      });
+    });
+  }
+
+  function reorderLessons(from, to) {
+    if (from === to || from < 0 || to < 0 || from >= course.lessons.length || to >= course.lessons.length) return;
+    var snap = snapshot();
+    var moved = course.lessons.splice(from, 1)[0];
+    course.lessons.splice(to, 0, moved);
+    lmCommit().then(function () {
+      lmToast('⇅ Порядок уроков изменён', { undo: function () { restoreSnapshot(snap); lmToast('⟲ Порядок восстановлен', { kind: 'green' }); } });
+    });
+  }
+
+  function duplicateLesson(lesson, index) {
+    var copy = deepCopy(lesson);
+    copy.id = uniqueLessonId((lesson.id || 'lesson') + '-copy');
+    copy.title = (lesson.title || lesson.id) + ' (копия)';
+    course.lessons.splice(index + 1, 0, copy);
+    lmCommit().then(function () { lmToast('⧉ Урок продублирован: ' + copy.title, { kind: 'green' }); });
+  }
+
+  function buildPanel() {
+    var panel = h('div', { class: 'lm-panel' });
+    var head = h('div', { class: 'lm-panel-head' });
+    head.appendChild(h('span', { class: 'lm-h', textContent: '🗂 Управление уроками' }));
+    head.appendChild(h('span', { class: 'lm-hint', textContent: 'Перетаскивайте за ⠿ или используйте ↑/↓. Клик по названию открывает урок.' }));
+    var x = h('button', { class: 'lm-x', type: 'button', textContent: '×', title: 'Свернуть панель' });
+    x.addEventListener('click', function () { lmOpen = false; refreshPanel(); });
+    head.appendChild(x);
+    panel.appendChild(head);
+
+    var rows = h('div', { class: 'lm-rows' });
+    if (course.lessons.length === 0) {
+      rows.appendChild(h('div', { class: 'lm-empty', textContent: 'В курсе пока нет уроков — добавьте первый.' }));
+    }
+    var dragFrom = null;
+    course.lessons.forEach(function (lesson, idx) {
+      var row = h('div', { class: 'lm-row' + (lesson.id === currentLessonId ? ' current' : ''), draggable: 'true' });
+      row.dataset.idx = String(idx);
+      var grip = h('span', { class: 'lm-grip', textContent: '⠿', title: 'Перетащить для изменения порядка' });
+      row.appendChild(grip);
+      row.appendChild(h('span', { class: 'lm-num', textContent: String(idx + 1).padStart(2, '0') }));
+      var info = h('div', { class: 'lm-info', title: 'Открыть урок' });
+      info.appendChild(h('div', { class: 'lm-title', textContent: lesson.title || lesson.id }));
+      var meta = h('div', { class: 'lm-meta' });
+      var blocksN = Array.isArray(lesson.blocks) ? lesson.blocks.length : 0;
+      meta.appendChild(document.createTextNode(lesson.id + ' · ' + blocksN + ' блоков'));
+      if (completedLessons.has(lesson.id)) { meta.appendChild(h('span', { class: 'done', textContent: ' · ✓ пройден' })); }
+      info.appendChild(meta);
+      info.addEventListener('click', function () { showLesson(lesson.id); });
+      row.appendChild(info);
+
+      var actions = h('div', { class: 'lm-actions' });
+      function act(symbol, title, danger, disabled, fn) {
+        var b = h('button', { class: 'lm-act' + (danger ? ' danger' : ''), type: 'button', title: title, textContent: symbol, disabled: !!disabled });
+        b.addEventListener('click', function (e) { e.stopPropagation(); fn(); });
+        return b;
+      }
+      actions.appendChild(act('↑', 'Выше', false, idx === 0, function () { reorderLessons(idx, idx - 1); }));
+      actions.appendChild(act('↓', 'Ниже', false, idx === course.lessons.length - 1, function () { reorderLessons(idx, idx + 1); }));
+      actions.appendChild(act('✎', 'Редактировать урок', false, false, function () { openLessonForm(lesson, idx); }));
+      actions.appendChild(act('{ }', 'JSON урока', false, false, function () { openLessonEditor(lesson); }));
+      actions.appendChild(act('⧉', 'Дублировать', false, false, function () { duplicateLesson(lesson, idx); }));
+      actions.appendChild(act('🗑', 'Удалить урок', true, false, function () { openDeleteConfirm(lesson, idx); }));
+      row.appendChild(actions);
+
+      row.addEventListener('dragstart', function (e) {
+        dragFrom = idx;
+        row.classList.add('dragging');
+        try { e.dataTransfer.setData('text/plain', String(idx)); e.dataTransfer.effectAllowed = 'move'; } catch (err) {}
+      });
+      row.addEventListener('dragend', function () {
+        row.classList.remove('dragging');
+        rows.querySelectorAll('.lm-row').forEach(function (r) { r.classList.remove('drop-above', 'drop-below'); });
+        dragFrom = null;
+      });
+      row.addEventListener('dragover', function (e) {
+        e.preventDefault();
+        if (dragFrom === null || dragFrom === idx) return;
+        var rect = row.getBoundingClientRect();
+        var below = (e.clientY - rect.top) > rect.height / 2;
+        row.classList.toggle('drop-below', below);
+        row.classList.toggle('drop-above', !below);
+      });
+      row.addEventListener('dragleave', function () { row.classList.remove('drop-above', 'drop-below'); });
+      row.addEventListener('drop', function (e) {
+        e.preventDefault();
+        var from = dragFrom;
+        if (from === null) { try { from = parseInt(e.dataTransfer.getData('text/plain'), 10); } catch (err) { from = NaN; } }
+        row.classList.remove('drop-above', 'drop-below');
+        if (isNaN(from)) return;
+        var rect = row.getBoundingClientRect();
+        var below = (e.clientY - rect.top) > rect.height / 2;
+        var to = idx + (below ? 1 : 0);
+        if (from < to) to--;
+        reorderLessons(from, to);
+      });
+      rows.appendChild(row);
+    });
+    panel.appendChild(rows);
+
+    var addBottom = h('button', { class: 'lm-add-bottom', type: 'button', textContent: '＋ Добавить урок в конец' });
+    addBottom.addEventListener('click', function () { openLessonForm(null, course.lessons.length); });
+    panel.appendChild(addBottom);
+    return panel;
+  }
+
+  var currentWrap = null;
+  function refreshPanel() {
+    if (!currentWrap || !currentWrap.isConnected) return;
+    var old = currentWrap.querySelector('.lm-panel');
+    if (old) old.remove();
+    var toggle = currentWrap.querySelector('.lm-toggle');
+    if (lmOpen) {
+      var nav = currentWrap.querySelector('.lessons-nav');
+      var panel = buildPanel();
+      if (nav && nav.nextSibling) currentWrap.insertBefore(panel, nav.nextSibling);
+      else currentWrap.appendChild(panel);
+      if (toggle) toggle.classList.add('active');
+    } else if (toggle) {
+      toggle.classList.remove('active');
+    }
+  }
+
+  var origRenderLessonsNav = renderLessonsNav;
+  renderLessonsNav = function () {
+    var nav = origRenderLessonsNav();
+    if (!nav || !course) return nav;
+    var wrap = h('div', { class: 'lm-wrap' });
+    var bar = h('div', { class: 'lm-bar' });
+    bar.appendChild(h('span', { class: 'lm-count', textContent: '📚 Уроков: ' + course.lessons.length }));
+    var addBtn = h('button', { class: 'lm-btn green', type: 'button', textContent: '＋ Добавить урок' });
+    addBtn.addEventListener('click', function () { openLessonForm(null, course.lessons.length); });
+    bar.appendChild(addBtn);
+    var toggle = h('button', { class: 'lm-btn lm-toggle' + (lmOpen ? ' active' : ''), type: 'button', textContent: '🗂 Управление уроками' });
+    toggle.addEventListener('click', function () { lmOpen = !lmOpen; refreshPanel(); });
+    bar.appendChild(toggle);
+    wrap.appendChild(bar);
+    wrap.appendChild(nav);
+    currentWrap = wrap;
+    if (lmOpen) { wrap.appendChild(buildPanel()); }
+    return wrap;
+  };
+})();
+
+
 init().catch(e => {
 console.error('Критическая ошибка инициализации:', e);
 if (app && app.innerHTML.trim() === '') {
